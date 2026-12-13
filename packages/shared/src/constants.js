@@ -44,6 +44,20 @@ export const REPORT_TARGET_TYPES = ['post', 'user', 'message', 'comment'];
 export const REPORT_STATUSES = ['pending', 'reviewed', 'dismissed', 'removed'];
 export const USER_ROLES = ['user', 'admin'];
 
+export const RELATIONSHIP_ROLES = [
+  'Friend',
+  'Family',
+  'Mother',
+  'Father',
+  'Sibling',
+  'Partner',
+  'Colleague',
+  'Teacher',
+  'Mentor',
+  'Helper',
+  'Community'
+];
+
 export const LIMITS = {
   MIN_INTERESTS: 3,
   MAX_INTERESTS: 12,
@@ -51,6 +65,7 @@ export const LIMITS = {
   MAX_CAPTION_LENGTH: 1000,
   MAX_COMMENT_LENGTH: 500,
   MAX_BIO_LENGTH: 240,
+  MAX_STORY_LENGTH: 500,
   MAX_DISPLAY_NAME_LENGTH: 50,
   MAX_HANDLE_LENGTH: 30,
   MAX_UPLOAD_BYTES: 5 * 1024 * 1024,

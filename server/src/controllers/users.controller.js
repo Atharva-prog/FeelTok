@@ -48,12 +48,15 @@ export async function getMe(req, res, next) {
 
 export async function updateMe(req, res, next) {
   try {
-    const { displayName, bio, avatarUrl, currentVibe } = req.body;
+    const { displayName, bio, avatarUrl, currentVibe, story, relationshipRole, heroEmotion } = req.body;
     const data = {};
     if (displayName !== undefined) data.displayName = stripHtml(displayName);
     if (bio !== undefined) data.bio = stripHtml(bio);
     if (avatarUrl !== undefined) data.avatarUrl = avatarUrl;
     if (currentVibe !== undefined) data.currentVibe = currentVibe;
+    if (story !== undefined) data.story = stripHtml(story);
+    if (relationshipRole !== undefined) data.relationshipRole = stripHtml(relationshipRole);
+    if (heroEmotion !== undefined) data.heroEmotion = heroEmotion || null;
 
     const profile = await prisma.profile.update({
       where: { userId: req.user.id },

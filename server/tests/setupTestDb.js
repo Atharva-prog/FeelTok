@@ -21,7 +21,10 @@ CREATE TABLE IF NOT EXISTS "profiles" (
   "display_name" TEXT NOT NULL,
   "bio" TEXT NOT NULL DEFAULT '',
   "avatar_url" TEXT NOT NULL DEFAULT '',
-  "current_vibe" TEXT NOT NULL DEFAULT 'calm'
+  "current_vibe" TEXT NOT NULL DEFAULT 'calm',
+  "story" TEXT NOT NULL DEFAULT '',
+  "relationship_role" TEXT NOT NULL DEFAULT '',
+  "hero_emotion" TEXT
 );
 
 CREATE TABLE IF NOT EXISTS "user_interests" (

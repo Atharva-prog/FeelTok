@@ -46,7 +46,10 @@ export const updateProfileSchema = z.object({
   displayName: z.string().trim().min(1).max(LIMITS.MAX_DISPLAY_NAME_LENGTH).optional(),
   bio: z.string().trim().max(LIMITS.MAX_BIO_LENGTH).optional(),
   avatarUrl: z.string().url().max(500).or(z.literal('')).optional(),
-  currentVibe: vibeEnum.optional()
+  currentVibe: vibeEnum.optional(),
+  story: z.string().trim().max(LIMITS.MAX_STORY_LENGTH).optional(),
+  relationshipRole: z.string().trim().max(40).optional(),
+  heroEmotion: hiSixEnum.optional().nullable()
 });
 
 export const interestsSchema = z.object({

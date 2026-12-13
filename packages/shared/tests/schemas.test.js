@@ -8,6 +8,7 @@ import {
   interestsSchema,
   registerSchema,
   sendMessageSchema,
+  updateProfileSchema,
   uploadSignSchema,
   VIBES
 } from '../src/index.js';
@@ -102,5 +103,15 @@ describe('@feeltok/shared schemas', () => {
     const ok = createInviteSchema.parse({ email: 'Friend@Example.com', phone: '+15551234' });
     expect(ok.email).toBe('friend@example.com');
     expect(() => createInviteSchema.parse({ email: 'not-an-email' })).toThrow();
+  });
+
+  it('validates story-based profile fields and 500-char story limit', () => {
+    const ok = updateProfileSchema.parse({
+      story: 'Grateful for my family every single day.',
+      relationshipRole: 'Mother',
+      heroEmotion: 'love'
+    });
+    expect(ok.relationshipRole).toBe('Mother');
+    expect(() => updateProfileSchema.parse({ story: 'x'.repeat(501) })).toThrow();
   });
 });

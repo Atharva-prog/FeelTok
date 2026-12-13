@@ -14,6 +14,9 @@ async function seed() {
       displayName: 'FeelTok Guardian',
       bio: 'Keeping the vibes safe, kind, and radiant.',
       currentVibe: 'focused',
+      story: 'Here to nurture kindness, mindfulness, and appreciation across every circle.',
+      relationshipRole: 'Mentor',
+      heroEmotion: 'mindfulness',
       interests: ['focused', 'calm', 'grateful', 'inspired']
     },
     {
@@ -23,6 +26,9 @@ async function seed() {
       displayName: 'Maya Lin',
       bio: 'Golden hour playlists, matcha mornings, and soft purple skies.',
       currentVibe: 'cozy',
+      story: 'Celebrating small daily wins with family, close friends, and tea.',
+      relationshipRole: 'Friend',
+      heroEmotion: 'gratitude',
       interests: ['cozy', 'calm', 'inspired', 'chill']
     },
     {
@@ -32,6 +38,9 @@ async function seed() {
       displayName: 'Leo Vance',
       bio: 'Late-night synth beats and high-voltage workouts.',
       currentVibe: 'energetic',
+      story: 'Showing up for teammates and thanking the people who keep us moving.',
+      relationshipRole: 'Colleague',
+      heroEmotion: 'appreciation',
       interests: ['energetic', 'hype', 'happy', 'focused']
     },
     {
@@ -41,6 +50,9 @@ async function seed() {
       displayName: 'Zara Noor',
       bio: 'Sketching dreams under neon rain.',
       currentVibe: 'inspired',
+      story: 'Turning everyday moments of love and empathy into art.',
+      relationshipRole: 'Teacher',
+      heroEmotion: 'love',
       interests: ['inspired', 'nostalgic', 'melancholy', 'calm']
     }
   ];
@@ -63,7 +75,10 @@ async function seed() {
             handle: u.handle,
             displayName: u.displayName,
             bio: u.bio,
-            currentVibe: u.currentVibe
+            currentVibe: u.currentVibe,
+            story: u.story,
+            relationshipRole: u.relationshipRole,
+            heroEmotion: u.heroEmotion
           }
         },
         interests: {

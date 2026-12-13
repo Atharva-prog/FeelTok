@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EmotionsPage } from '../src/pages/EmotionsPage.jsx';
 import { CalendarPage } from '../src/pages/CalendarPage.jsx';
 import { InvitesPage } from '../src/pages/InvitesPage.jsx';
+import { OnboardingPage } from '../src/pages/OnboardingPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -64,5 +65,15 @@ describe('@feeltok/web Hi Six UI components', () => {
     );
     expect(html).toContain('Invite a Friend');
     expect(html).toContain('Generate Invite Link');
+  });
+
+  it('renders Story-based creative OnboardingPage wizard', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <OnboardingPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Your FeelTok Story');
+    expect(html).toContain('Pick your Hero Hi Six Emotion');
   });
 });

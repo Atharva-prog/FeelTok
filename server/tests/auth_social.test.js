@@ -145,6 +145,20 @@ describe('Auth, Profiles, Follows, Blocks, and Reports API', () => {
     expect(okInt.status).toBe(200);
     expect(okInt.body.interests).toHaveLength(3);
 
+    // Update story-based profile fields with XSS attempt
+    const profRes = await request(app)
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${aliceToken}`)
+      .send({
+        story: '<b>Kindness</b> is my superpower',
+        relationshipRole: 'Teacher',
+        heroEmotion: 'gratitude'
+      });
+    expect(profRes.status).toBe(200);
+    expect(profRes.body.profile.story).toBe('Kindness is my superpower');
+    expect(profRes.body.profile.relationshipRole).toBe('Teacher');
+    expect(profRes.body.profile.heroEmotion).toBe('gratitude');
+
     // Follow Bob
     const follow = await request(app)
       .post(`/api/follows/${bobId}`)
