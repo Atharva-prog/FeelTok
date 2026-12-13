@@ -84,6 +84,7 @@ model Post {
   caption    String
   mediaUrl   String?   @map("media_url")
   vibe       String
+  emotion    String?
   visibility String    @default("public")
   createdAt  DateTime  @default(now()) @map("created_at")
   deletedAt  DateTime? @map("deleted_at")
@@ -95,6 +96,7 @@ model Post {
 
   @@index([authorId, createdAt])
   @@index([vibe, createdAt])
+  @@index([emotion, createdAt])
   @@map("posts")
 }
 

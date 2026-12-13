@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { POST_VISIBILITIES, THEME_TOKENS, VIBES } from '@feeltok/shared/constants';
+import { HI_SIX, POST_VISIBILITIES, THEME_TOKENS, VIBES } from '@feeltok/shared/constants';
 import { mobileApi } from '../api/client.js';
 import { GradientBackground } from '../components/GradientBackground.js';
 import { styles } from '../theme/styles.js';
@@ -9,6 +9,7 @@ import { styles } from '../theme/styles.js';
 export function CreatePostScreen({ navigation }) {
   const [caption, setCaption] = useState('');
   const [vibe, setVibe] = useState('calm');
+  const [emotion, setEmotion] = useState('gratitude');
   const [visibility, setVisibility] = useState('public');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +22,12 @@ export function CreatePostScreen({ navigation }) {
     setBusy(true);
     setError('');
     try {
-      await mobileApi.createPost({ caption: caption.trim(), vibe, visibility });
+      await mobileApi.createPost({
+        caption: caption.trim(),
+        vibe,
+        emotion: emotion || null,
+        visibility
+      });
       setCaption('');
       navigation.navigate('Feed');
     } catch (err) {
@@ -48,6 +54,21 @@ export function CreatePostScreen({ navigation }) {
               >
                 <Text style={styles.bodyText}>
                   {v.emoji} {v.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Text style={styles.heading}>Hi Six Emotion</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {HI_SIX.map((h) => (
+              <TouchableOpacity
+                key={h.id}
+                style={[styles.chip, emotion === h.id && styles.chipActive]}
+                onPress={() => setEmotion(emotion === h.id ? '' : h.id)}
+              >
+                <Text style={styles.bodyText}>
+                  {h.emoji} {h.label}
                 </Text>
               </TouchableOpacity>
             ))}

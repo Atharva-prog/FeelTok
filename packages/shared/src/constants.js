@@ -15,6 +15,19 @@ export const VIBES = [
 
 export const VIBE_IDS = VIBES.map((v) => v.id);
 
+export const HI_SIX = [
+  { id: 'love', label: 'Love', emoji: '💖', icon: 'Heart', color: '#C026D3', weight: 6 },
+  { id: 'gratitude', label: 'Gratitude', emoji: '🙏', icon: 'Sparkles', color: '#FACC15', weight: 5 },
+  { id: 'apology', label: 'Apology', emoji: '🕊️', icon: 'Feather', color: '#38BDF8', weight: 5 },
+  { id: 'appreciation', label: 'Appreciation', emoji: '🌟', icon: 'Award', color: '#F59E0B', weight: 5 },
+  { id: 'mindfulness', label: 'Mindfulness', emoji: '🧘', icon: 'Sun', color: '#34D399', weight: 4 },
+  { id: 'thank_you', label: 'Thank You', emoji: '💛', icon: 'Smile', color: '#C4B5FD', weight: 4 }
+];
+
+export const HI_SIX_IDS = HI_SIX.map((h) => h.id);
+
+export const HI_SIX_MAP = Object.fromEntries(HI_SIX.map((h) => [h.id, h]));
+
 export const POST_VISIBILITIES = ['public', 'followers', 'private'];
 
 export const REACTION_TYPES = ['heart', 'sparkle', 'fire', 'hug', 'mindblown'];

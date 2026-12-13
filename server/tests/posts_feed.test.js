@@ -130,4 +130,34 @@ describe('Posts, Uploads, Feed, Reactions, Comments & Notifications', () => {
     expect(signed.status).toBe(200);
     expect(signed.body.uploadUrl).toContain('/api/uploads/local/');
   });
+
+  it('supports optional Hi Six emotion tagging and feed emotion filtering', async () => {
+    const alice = await createUser('hisix@feeltok.test', 'hisix_user');
+
+    const badEmotion = await request(app)
+      .post('/api/posts')
+      .set('Authorization', `Bearer ${alice.accessToken}`)
+      .send({ caption: 'Bad emotion', vibe: 'calm', emotion: 'jealousy' });
+    expect(badEmotion.status).toBe(400);
+
+    const pGratitude = await request(app)
+      .post('/api/posts')
+      .set('Authorization', `Bearer ${alice.accessToken}`)
+      .send({ caption: 'Grateful for my mentor', vibe: 'grateful', emotion: 'gratitude' });
+    expect(pGratitude.status).toBe(201);
+    expect(pGratitude.body.post.emotion).toBe('gratitude');
+
+    const pLove = await request(app)
+      .post('/api/posts')
+      .set('Authorization', `Bearer ${alice.accessToken}`)
+      .send({ caption: 'Sending love to family', vibe: 'cozy', emotion: 'love' });
+    expect(pLove.status).toBe(201);
+
+    const filtered = await request(app)
+      .get('/api/feed?emotion=gratitude')
+      .set('Authorization', `Bearer ${alice.accessToken}`);
+    expect(filtered.status).toBe(200);
+    expect(filtered.body.items).toHaveLength(1);
+    expect(filtered.body.items[0].emotion).toBe('gratitude');
+  });
 });

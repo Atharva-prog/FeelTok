@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { VIBES } from '@feeltok/shared/constants';
+import { HI_SIX, VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 import { PostCard } from '../components/PostCard.jsx';
 import { ReportSheet } from '../components/ReportSheet.jsx';
@@ -8,6 +8,7 @@ import { ReportSheet } from '../components/ReportSheet.jsx';
 export function FeedPage() {
   const [filter, setFilter] = useState('all');
   const [vibe, setVibe] = useState('');
+  const [emotion, setEmotion] = useState('');
   const [posts, setPosts] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
@@ -21,6 +22,7 @@ export function FeedPage() {
     try {
       const params = { filter };
       if (vibe) params.vibe = vibe;
+      if (emotion) params.emotion = emotion;
       if (cursor) params.cursor = cursor;
       const res = await api.getFeed(params);
       setPosts((prev) => (cursor ? [...prev, ...(res.items || [])] : res.items || []));
@@ -31,7 +33,7 @@ export function FeedPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter, vibe]);
+  }, [filter, vibe, emotion]);
 
   useEffect(() => {
     loadFeed(null);
@@ -80,6 +82,28 @@ export function FeedPage() {
               onClick={() => setVibe(v.id)}
             >
               {v.emoji} {v.label}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+          <button
+            type="button"
+            className={`btn-ghost chip ${emotion === '' ? 'active' : ''}`}
+            style={{ minHeight: 36, padding: '4px 12px', whiteSpace: 'nowrap' }}
+            onClick={() => setEmotion('')}
+          >
+            All Hi Six
+          </button>
+          {HI_SIX.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              className={`btn-ghost chip ${emotion === h.id ? 'active' : ''}`}
+              style={{ minHeight: 36, padding: '4px 12px', whiteSpace: 'nowrap' }}
+              onClick={() => setEmotion(h.id)}
+            >
+              {h.emoji} {h.label}
             </button>
           ))}
         </div>

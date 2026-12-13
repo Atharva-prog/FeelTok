@@ -20,6 +20,7 @@ export function serializePost(post, viewerId = null) {
     caption: post.caption,
     mediaUrl: post.mediaUrl,
     vibe: post.vibe,
+    emotion: post.emotion || null,
     visibility: post.visibility,
     createdAt: post.createdAt,
     author: post.author?.profile
@@ -65,7 +66,7 @@ async function assertCanViewPost(post, viewerId) {
 
 export async function createPost(req, res, next) {
   try {
-    const { caption, vibe, visibility, mediaUrl } = req.body;
+    const { caption, vibe, emotion, visibility, mediaUrl } = req.body;
     const cleanCaption = stripHtml(caption);
     if (!cleanCaption) {
       return next(createHttpError(400, 'Caption cannot be empty', 'VALIDATION_ERROR'));
@@ -76,6 +77,7 @@ export async function createPost(req, res, next) {
         authorId: req.user.id,
         caption: cleanCaption,
         vibe,
+        emotion: emotion || null,
         visibility: visibility || 'public',
         mediaUrl: mediaUrl || null
       },
@@ -172,6 +174,7 @@ export async function updatePost(req, res, next) {
       data.caption = clean;
     }
     if (req.body.vibe !== undefined) data.vibe = req.body.vibe;
+    if (req.body.emotion !== undefined) data.emotion = req.body.emotion || null;
     if (req.body.visibility !== undefined) data.visibility = req.body.visibility;
 
     const updated = await prisma.post.update({

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImagePlus } from 'lucide-react';
-import { LIMITS, POST_VISIBILITIES, VIBES } from '@feeltok/shared/constants';
+import { HI_SIX, LIMITS, POST_VISIBILITIES, VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 
 export function CreatePostPage() {
   const [caption, setCaption] = useState('');
   const [vibe, setVibe] = useState('calm');
+  const [emotion, setEmotion] = useState('gratitude');
   const [visibility, setVisibility] = useState('public');
   const [overlayText, setOverlayText] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
@@ -83,6 +84,7 @@ export function CreatePostPage() {
       await api.createPost({
         caption: combinedCaption,
         vibe,
+        emotion: emotion || null,
         visibility,
         mediaUrl: mediaUrl || null
       });
@@ -112,6 +114,31 @@ export function CreatePostPage() {
                 onClick={() => setVibe(v.id)}
               >
                 {v.emoji} {v.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600 }}>Hi Six Emotion</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button
+              type="button"
+              className={`btn-ghost chip ${emotion === '' ? 'active' : ''}`}
+              style={{ minHeight: 38, padding: '4px 12px' }}
+              onClick={() => setEmotion('')}
+            >
+              None
+            </button>
+            {HI_SIX.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                className={`btn-ghost chip ${emotion === h.id ? 'active' : ''}`}
+                style={{ minHeight: 38, padding: '4px 12px' }}
+                onClick={() => setEmotion(h.id)}
+              >
+                {h.emoji} {h.label}
               </button>
             ))}
           </div>

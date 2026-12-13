@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag, MessageSquare, Pencil, Trash2 } from 'lucide-react';
-import { REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
+import { HI_SIX_MAP, REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 
@@ -12,6 +12,7 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
   const [busy, setBusy] = useState(false);
 
   const vibeMeta = VIBES.find((v) => v.id === post.vibe);
+  const emotionMeta = post.emotion ? HI_SIX_MAP[post.emotion] : null;
   const isOwner = user?.id === post.authorId;
 
   const handleReact = async (type) => {
@@ -77,7 +78,13 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
           </div>
         </Link>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {emotionMeta && (
+            <span className="vibe-badge" style={{ borderColor: emotionMeta.color }}>
+              <span>{emotionMeta.emoji}</span>
+              <span>{emotionMeta.label}</span>
+            </span>
+          )}
           <span className="vibe-badge">
             <span>{vibeMeta?.emoji || '✨'}</span>
             <span>{vibeMeta?.label || post.vibe}</span>
