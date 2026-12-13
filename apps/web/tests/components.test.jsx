@@ -8,6 +8,7 @@ import { InvitesPage } from '../src/pages/InvitesPage.jsx';
 import { OnboardingPage } from '../src/pages/OnboardingPage.jsx';
 import { ChatWindow } from '../src/components/ChatWindow.jsx';
 import { NotificationsPage } from '../src/pages/NotificationsPage.jsx';
+import { StoriesPage } from '../src/pages/StoriesPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -122,5 +123,15 @@ describe('@feeltok/web Hi Six UI components', () => {
     );
     expect(html).toContain('Notifications');
     expect(html).toContain('Push &amp; Reminder Preferences');
+  });
+
+  it('renders Curated Hi Six Stories feed on StoriesPage', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <StoriesPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Curated Hi Six Stories');
+    expect(html).toContain('All Stories');
   });
 });

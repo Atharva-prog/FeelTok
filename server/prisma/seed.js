@@ -276,6 +276,7 @@ async function seed() {
   }
 
   // Sample invite code for INVITE_ONLY=true demo onboarding
+  const adminUser = createdUsers.feeltok_admin;
   const existingInvites = await prisma.invite.count();
   if (existingInvites === 0) {
     await prisma.invite.create({
@@ -285,6 +286,64 @@ async function seed() {
         status: 'pending',
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
       }
+    });
+  }
+
+  // Curated Hi Six Stories
+  const existingStories = await prisma.story.count();
+  if (existingStories === 0 && adminUser) {
+    const now = Date.now();
+    await prisma.story.createMany({
+      data: [
+        {
+          title: 'The Quiet Power of Gratitude Notes',
+          body: 'Taking sixty seconds to tell a friend, parent, or helper why they mattered today deepens trust and lifts both hearts.',
+          emotion: 'gratitude',
+          status: 'published',
+          publishedAt: new Date(now - 3600000),
+          authorId: adminUser.id
+        },
+        {
+          title: 'How a Gentle Apology Rebuilds Bridges',
+          body: 'An honest apology without excuses makes space for healing between family, colleagues, and lifelong friends.',
+          emotion: 'apology',
+          status: 'published',
+          publishedAt: new Date(now - 7200000),
+          authorId: adminUser.id
+        },
+        {
+          title: 'Mindful Mornings in Five Breaths',
+          body: 'Before checking notifications, pause for five slow breaths and notice one peaceful sound around you.',
+          emotion: 'mindfulness',
+          status: 'published',
+          publishedAt: new Date(now - 10800000),
+          authorId: adminUser.id
+        },
+        {
+          title: 'Celebrating Everyday Helpers With Appreciation',
+          body: 'From bus drivers to domestic helpers and teachers, recognizing quiet consistency turns ordinary days golden.',
+          emotion: 'appreciation',
+          status: 'published',
+          publishedAt: new Date(now - 14400000),
+          authorId: adminUser.id
+        },
+        {
+          title: 'Showing Love Through Small Check-Ins',
+          body: 'A two-line check-in asking how someone truly feels today can turn an exhausting week around.',
+          emotion: 'love',
+          status: 'published',
+          publishedAt: new Date(now - 18000000),
+          authorId: adminUser.id
+        },
+        {
+          title: 'Why Saying Thank You Never Gets Old',
+          body: 'Gratitude spoken aloud turns invisible effort into shared warmth across homes and workplaces.',
+          emotion: 'thank_you',
+          status: 'published',
+          publishedAt: new Date(now - 21600000),
+          authorId: adminUser.id
+        }
+      ]
     });
   }
 

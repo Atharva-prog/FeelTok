@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  BookOpen,
   Calendar,
   Compass,
   HeartHandshake,
@@ -63,6 +64,7 @@ export function Layout() {
     { to: '/', label: 'Home', icon: Home },
     { to: '/emotions', label: 'Feels', icon: HeartHandshake },
     { to: '/calendar', label: 'Calendar', icon: Calendar },
+    { to: '/stories', label: 'Stories', icon: BookOpen },
     { to: '/search', label: 'Search', icon: Search },
     { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadNotifications },
     { to: '/messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages },

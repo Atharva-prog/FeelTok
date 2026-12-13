@@ -99,6 +99,21 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `NotificationsPage` preferences render check.
 - **Decisions:** Injected a testable push transport in `notification.service.js` so push triggers are verified deterministically offline during Vitest runs without leaking network calls.
 
+---
+
+## FT-HS-08: Curated Stories Feed Aligned with Hi Six
+- **What was done:**
+  - Added `Story` Prisma model (`title`, `body`, `emotion`, `coverUrl`, `status`, `publishedAt`, `authorId`) in `schema.prisma` and `setupTestDb.js`.
+  - Added `createStorySchema`, `updateStorySchema`, and story API client helpers in `@feeltok/shared`.
+  - Implemented `server/src/routes/stories.routes.js` (`GET /api/stories` with cursor pagination + emotion filter, `GET /api/stories/daily`, `GET /api/stories/:id`, admin CRUD + publish/unpublish + `AuditLog`), seeded 6 Hi Six stories in `seed.js`.
+  - Built `apps/web/src/pages/StoriesPage.jsx` (`/stories`), added Curated Story publishing controls to `AdminPage.jsx`, and built `apps/mobile/src/screens/StoriesScreen.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `createStorySchema`.
+  - `server/tests/stories.test.js`: admin RBAC, XSS stripping, draft visibility, publish/unpublish, emotion filter, `/api/stories/daily`, and `AuditLog` entries.
+  - `apps/web/tests/components.test.jsx`: `StoriesPage` SSR render check.
+- **Decisions:** Derived the daily featured story deterministically by UTC day index over published stories so it works reliably without extra cron state.
+
+
 
 
 
