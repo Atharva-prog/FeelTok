@@ -16,6 +16,7 @@ import { ChatScreen } from './src/screens/ChatScreen.js';
 import { NotificationsScreen } from './src/screens/NotificationsScreen.js';
 import { ProfileScreen } from './src/screens/ProfileScreen.js';
 import { EmotionsScreen } from './src/screens/EmotionsScreen.js';
+import { StoriesScreen } from './src/screens/StoriesScreen.js';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -44,6 +45,7 @@ function MainTabs() {
     >
       <Tab.Screen name="Feed" component={FeedScreen} options={{ title: 'FeelTok' }} />
       <Tab.Screen name="Feels" component={EmotionsScreen} />
+      <Tab.Screen name="Stories" component={StoriesScreen} />
       <Tab.Screen name="Search" component={SearchScreen} />
       <Tab.Screen name="Create" component={CreatePostScreen} />
       <Tab.Screen name="Alerts" component={NotificationsScreen} />

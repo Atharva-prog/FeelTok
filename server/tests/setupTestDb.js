@@ -201,6 +201,19 @@ CREATE TABLE IF NOT EXISTS "notification_preferences" (
   "push_opt_out" BOOLEAN NOT NULL DEFAULT false,
   "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS "stories" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "title" TEXT NOT NULL,
+  "body" TEXT NOT NULL,
+  "emotion" TEXT NOT NULL,
+  "cover_url" TEXT,
+  "status" TEXT NOT NULL DEFAULT 'draft',
+  "published_at" TIMESTAMP(3),
+  "author_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `;
 
 export async function startTestDatabase() {
@@ -231,7 +244,7 @@ export async function startTestDatabase() {
     async reset() {
       await db.exec(`
         TRUNCATE TABLE
-          "notification_preferences", "device_tokens", "invites", "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
+          "stories", "notification_preferences", "device_tokens", "invites", "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
           "conversation_members", "conversations", "blocks", "follows",
           "comments", "reactions", "posts", "refresh_tokens",
           "user_interests", "profiles", "users"

@@ -190,6 +190,17 @@ export function createFeelTokApi(http) {
     getInviteConfig: () => http.get('/api/invites/config').then((r) => r.data),
     createInvite: (data = {}) => http.post('/api/invites', data).then((r) => r.data),
     getMyInvites: () => http.get('/api/invites').then((r) => r.data),
-    validateInvite: (code) => http.get(`/api/invites/validate/${encodeURIComponent(code)}`).then((r) => r.data)
+    validateInvite: (code) => http.get(`/api/invites/validate/${encodeURIComponent(code)}`).then((r) => r.data),
+
+    // Curated Stories
+    getStories: (params = {}) => http.get('/api/stories', { params }).then((r) => r.data),
+    getDailyStory: () => http.get('/api/stories/daily').then((r) => r.data),
+    getStory: (id) => http.get(`/api/stories/${encodeURIComponent(id)}`).then((r) => r.data),
+    getAdminStories: () => http.get('/api/stories/admin/all').then((r) => r.data),
+    createStory: (data) => http.post('/api/stories', data).then((r) => r.data),
+    updateStory: (id, data) => http.patch(`/api/stories/${encodeURIComponent(id)}`, data).then((r) => r.data),
+    publishStory: (id) => http.post(`/api/stories/${encodeURIComponent(id)}/publish`).then((r) => r.data),
+    unpublishStory: (id) => http.post(`/api/stories/${encodeURIComponent(id)}/unpublish`).then((r) => r.data),
+    deleteStory: (id) => http.delete(`/api/stories/${encodeURIComponent(id)}`).then((r) => r.data)
   };
 }

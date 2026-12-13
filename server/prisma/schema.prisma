@@ -41,6 +41,7 @@ model User {
   invitesAccepted     Invite[]                @relation("InviteAcceptor")
   deviceTokens        DeviceToken[]
   notificationPref    NotificationPreference?
+  curatedStories      Story[]
 
   @@map("users")
 }
@@ -343,4 +344,22 @@ model NotificationPreference {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notification_preferences")
+}
+
+model Story {
+  id          String    @id @default(cuid())
+  title       String
+  body        String
+  emotion     String
+  coverUrl    String?   @map("cover_url")
+  status      String    @default("draft")
+  publishedAt DateTime? @map("published_at")
+  authorId    String    @map("author_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([status, emotion, publishedAt])
+  @@map("stories")
 }

@@ -18,6 +18,7 @@ import { AdminPage } from './pages/AdminPage.jsx';
 import { EmotionsPage } from './pages/EmotionsPage.jsx';
 import { CalendarPage } from './pages/CalendarPage.jsx';
 import { InvitesPage } from './pages/InvitesPage.jsx';
+import { StoriesPage } from './pages/StoriesPage.jsx';
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const user = useAuthStore((s) => s.user);
@@ -88,6 +89,7 @@ export function App() {
           <Route path="/emotions" element={<EmotionsPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/invites" element={<InvitesPage />} />
+          <Route path="/stories" element={<StoriesPage />} />
           <Route path="/settings/blocked" element={<BlockedUsersPage />} />
           <Route
             path="/admin"

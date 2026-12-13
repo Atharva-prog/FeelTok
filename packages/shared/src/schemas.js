@@ -190,3 +190,19 @@ export const updateNotificationPreferencesSchema = z.object({
   reminderHour: z.number().int().min(0).max(23).optional(),
   pushOptOut: z.boolean().optional()
 });
+
+export const createStorySchema = z.object({
+  title: z.string().trim().min(3, 'Title is required').max(140),
+  body: z.string().trim().min(10, 'Story body is required').max(8000),
+  emotion: hiSixEnum,
+  coverUrl: z.string().url().max(500).optional().nullable().or(z.literal('')),
+  status: z.enum(['draft', 'published']).default('draft')
+});
+
+export const updateStorySchema = z.object({
+  title: z.string().trim().min(3).max(140).optional(),
+  body: z.string().trim().min(10).max(8000).optional(),
+  emotion: hiSixEnum.optional(),
+  coverUrl: z.string().url().max(500).optional().nullable().or(z.literal('')),
+  status: z.enum(['draft', 'published']).optional()
+});

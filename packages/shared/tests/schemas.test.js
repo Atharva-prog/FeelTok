@@ -7,6 +7,7 @@ import {
   registerDeviceTokenSchema,
   updateNotificationPreferencesSchema,
   createPostSchema,
+  createStorySchema,
   dailyCheckinSchema,
   HI_SIX,
   interestsSchema,
@@ -142,5 +143,16 @@ describe('@feeltok/shared schemas', () => {
       pushOptOut: true
     });
     expect(pref.pushOptOut).toBe(true);
+  });
+
+  it('validates curated Hi Six Story creation payloads', () => {
+    const story = createStorySchema.parse({
+      title: 'Kindness Everyday',
+      body: 'Saying thank you makes every neighborhood warmer.',
+      emotion: 'thank_you',
+      status: 'published'
+    });
+    expect(story.emotion).toBe('thank_you');
+    expect(() => createStorySchema.parse({ title: 'Hi', body: 'Short', emotion: 'love' })).toThrow();
   });
 });
