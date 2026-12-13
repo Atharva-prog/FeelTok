@@ -4,6 +4,8 @@ import {
   createEmotionActivitySchema,
   createGroupSchema,
   createInviteSchema,
+  registerDeviceTokenSchema,
+  updateNotificationPreferencesSchema,
   createPostSchema,
   dailyCheckinSchema,
   HI_SIX,
@@ -125,5 +127,20 @@ describe('@feeltok/shared schemas', () => {
     expect(grp.name).toBe('Family Gratitude Circle');
     expect(() => createGroupSchema.parse({ name: '', memberIds: [] })).toThrow();
     expect(addGroupMembersSchema.parse({ memberIds: ['u4'] }).memberIds).toHaveLength(1);
+  });
+
+  it('validates push device tokens and notification preferences', () => {
+    const dev = registerDeviceTokenSchema.parse({
+      token: 'ExponentPushToken[abc123456789]',
+      platform: 'ios'
+    });
+    expect(dev.platform).toBe('ios');
+    expect(() => registerDeviceTokenSchema.parse({ token: 'short' })).toThrow();
+
+    const pref = updateNotificationPreferencesSchema.parse({
+      dailyReminderEnabled: false,
+      pushOptOut: true
+    });
+    expect(pref.pushOptOut).toBe(true);
   });
 });

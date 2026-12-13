@@ -15,6 +15,7 @@ import {
   markConversationRead,
   markMessageDelivered
 } from '../services/message.service.js';
+import { notifyOfflineMessage } from '../services/notification.service.js';
 
 // Section 7.2: 20 messages per 10 seconds per user
 const messageLimiter = new RateLimiterMemory({
@@ -62,6 +63,12 @@ export function registerChatHandlers(io, socket) {
           lastMessage: msg
         });
       }
+
+      await notifyOfflineMessage({
+        conversationId: data.conversationId,
+        senderId: userId,
+        recipientIds
+      });
 
       ack?.({ ok: true, id: msg.id, message: msg });
     } catch (err) {

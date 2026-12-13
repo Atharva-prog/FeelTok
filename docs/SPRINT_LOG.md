@@ -85,6 +85,21 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: group `ChatWindow` & system `MessageBubble` render checks.
 - **Decisions:** Encrypted system events (`type: 'system'`) with the same AES-256-GCM pipeline so zero plaintext message bodies are ever stored in the `messages` table.
 
+---
+
+## FT-HS-07: Push Notifications & Preferences
+- **What was done:**
+  - Added `DeviceToken` and `NotificationPreference` Prisma models in `schema.prisma` and `setupTestDb.js`.
+  - Added `registerDeviceTokenSchema`, `updateNotificationPreferencesSchema`, and shared API client methods in `@feeltok/shared`.
+  - Implemented Expo Push dispatch (`sendExpoPush`), preference & opt-out checks, offline chat push (`notifyOfflineMessage`), and daily happiness reminder job (`runDailyCheckinReminders` + `startDailyReminderJob`) in `notification.service.js`, `notifications.routes.js`, `chat.handlers.js`, and `server.js`.
+  - Updated `NotificationsPage.jsx` and `NotificationsScreen.js` with push preference toggles and device registration.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: device token & preference schemas.
+  - `server/tests/notifications_push.test.js`: device registration, Feel push, offline message push, daily reminder job, and `pushOptOut` enforcement.
+  - `apps/web/tests/components.test.jsx`: `NotificationsPage` preferences render check.
+- **Decisions:** Injected a testable push transport in `notification.service.js` so push triggers are verified deterministically offline during Vitest runs without leaking network calls.
+
+
 
 
 

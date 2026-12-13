@@ -37,8 +37,10 @@ model User {
   feelsSent           EmotionActivity[]    @relation("EmotionSender")
   feelsReceived       EmotionActivity[]    @relation("EmotionRecipient")
   dailyCheckins       DailyCheckin[]
-  invitesSent         Invite[]             @relation("InviteSender")
-  invitesAccepted     Invite[]             @relation("InviteAcceptor")
+  invitesSent         Invite[]                @relation("InviteSender")
+  invitesAccepted     Invite[]                @relation("InviteAcceptor")
+  deviceTokens        DeviceToken[]
+  notificationPref    NotificationPreference?
 
   @@map("users")
 }
@@ -311,4 +313,34 @@ model Invite {
 
   @@index([inviterId, createdAt])
   @@map("invites")
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  platform  String   @default("android")
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+model NotificationPreference {
+  userId               String   @id @map("user_id")
+  feelsEnabled         Boolean  @default(true) @map("feels_enabled")
+  messagesEnabled      Boolean  @default(true) @map("messages_enabled")
+  invitesEnabled       Boolean  @default(true) @map("invites_enabled")
+  dailyReminderEnabled Boolean  @default(true) @map("daily_reminder_enabled")
+  reminderHour         Int      @default(20) @map("reminder_hour")
+  pushOptOut           Boolean  @default(false) @map("push_opt_out")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
 }

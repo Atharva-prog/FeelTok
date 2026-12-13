@@ -176,3 +176,17 @@ export const renameGroupSchema = z.object({
 export const addGroupMembersSchema = z.object({
   memberIds: z.array(z.string().min(1)).min(1).max(49)
 });
+
+export const registerDeviceTokenSchema = z.object({
+  token: z.string().trim().min(10, 'Push token is required').max(300),
+  platform: z.enum(['ios', 'android', 'web']).default('android')
+});
+
+export const updateNotificationPreferencesSchema = z.object({
+  feelsEnabled: z.boolean().optional(),
+  messagesEnabled: z.boolean().optional(),
+  invitesEnabled: z.boolean().optional(),
+  dailyReminderEnabled: z.boolean().optional(),
+  reminderHour: z.number().int().min(0).max(23).optional(),
+  pushOptOut: z.boolean().optional()
+});

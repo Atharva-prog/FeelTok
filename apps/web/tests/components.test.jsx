@@ -7,6 +7,7 @@ import { CalendarPage } from '../src/pages/CalendarPage.jsx';
 import { InvitesPage } from '../src/pages/InvitesPage.jsx';
 import { OnboardingPage } from '../src/pages/OnboardingPage.jsx';
 import { ChatWindow } from '../src/components/ChatWindow.jsx';
+import { NotificationsPage } from '../src/pages/NotificationsPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -111,5 +112,15 @@ describe('@feeltok/web Hi Six UI components', () => {
     expect(html).toContain('Hi Six Circle');
     expect(html).toContain('Members');
     expect(html).toContain('created group');
+  });
+
+  it('renders NotificationsPage with Push & Reminder Preferences', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <NotificationsPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Notifications');
+    expect(html).toContain('Push &amp; Reminder Preferences');
   });
 });

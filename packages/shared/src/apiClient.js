@@ -158,6 +158,12 @@ export function createFeelTokApi(http) {
     // Notifications
     getNotifications: () => http.get('/api/notifications').then((r) => r.data),
     markNotificationsRead: (ids) => http.post('/api/notifications/read', { ids }).then((r) => r.data),
+    registerDeviceToken: (data) => http.post('/api/notifications/devices', data).then((r) => r.data),
+    unregisterDeviceToken: (token) =>
+      http.delete('/api/notifications/devices', { data: { token } }).then((r) => r.data),
+    getNotificationPreferences: () => http.get('/api/notifications/preferences').then((r) => r.data),
+    updateNotificationPreferences: (data) =>
+      http.patch('/api/notifications/preferences', data).then((r) => r.data),
 
     // Safety & Admin
     getBlockedUsers: () => http.get('/api/blocks').then((r) => r.data),
