@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createEmotionActivitySchema,
   createPostSchema,
+  dailyCheckinSchema,
   HI_SIX,
   interestsSchema,
   registerSchema,
@@ -81,6 +82,18 @@ describe('@feeltok/shared schemas', () => {
     expect(ok.emotion).toBe('appreciation');
     expect(() =>
       createEmotionActivitySchema.parse({ emotion: 'envy', message: 'nope' })
+    ).toThrow();
+  });
+
+  it('validates daily check-in schema date format and emotion', () => {
+    const ok = dailyCheckinSchema.parse({
+      date: '2026-12-13',
+      emotion: 'mindfulness',
+      note: 'Peaceful morning'
+    });
+    expect(ok.date).toBe('2026-12-13');
+    expect(() =>
+      dailyCheckinSchema.parse({ date: '13-12-2026', emotion: 'mindfulness' })
     ).toThrow();
   });
 });

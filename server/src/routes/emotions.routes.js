@@ -4,6 +4,7 @@ import { validate } from '../middleware/validate.js';
 import { createEmotionActivitySchema } from '../validators/index.js';
 import {
   createActivity,
+  getEmotionsBlock,
   getIndexByHandle,
   getMyIndex,
   listActivities
@@ -13,6 +14,7 @@ const router = Router();
 
 router.post('/activities', requireAuth, validate(createEmotionActivitySchema), createActivity);
 router.get('/activities', requireAuth, listActivities);
+router.get('/block', requireAuth, getEmotionsBlock);
 router.get('/index', requireAuth, getMyIndex);
 router.get('/index/:handle', optionalAuth, getIndexByHandle);
 

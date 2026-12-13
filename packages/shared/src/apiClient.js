@@ -160,6 +160,11 @@ export function createFeelTokApi(http) {
     getFeelActivities: () => http.get('/api/emotions/activities').then((r) => r.data),
     getMyEmotionIndex: () => http.get('/api/emotions/index').then((r) => r.data),
     getEmotionIndexByHandle: (handle) =>
-      http.get(`/api/emotions/index/${encodeURIComponent(handle)}`).then((r) => r.data)
+      http.get(`/api/emotions/index/${encodeURIComponent(handle)}`).then((r) => r.data),
+    getEmotionsBlock: (period = 'weekly') =>
+      http.get('/api/emotions/block', { params: { period } }).then((r) => r.data),
+    getCalendar: (month) =>
+      http.get('/api/calendar', { params: month ? { month } : {} }).then((r) => r.data),
+    saveDailyCheckin: (data) => http.post('/api/calendar/checkin', data).then((r) => r.data)
   };
 }

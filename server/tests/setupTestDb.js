@@ -149,6 +149,17 @@ CREATE TABLE IF NOT EXISTS "emotion_activities" (
   "message" TEXT NOT NULL DEFAULT '',
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS "daily_checkins" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "date" TEXT NOT NULL,
+  "emotion" TEXT NOT NULL,
+  "note" TEXT NOT NULL DEFAULT '',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE ("user_id", "date")
+);
 `;
 
 export async function startTestDatabase() {
@@ -179,7 +190,7 @@ export async function startTestDatabase() {
     async reset() {
       await db.exec(`
         TRUNCATE TABLE
-          "emotion_activities", "audit_logs", "reports", "notifications", "messages",
+          "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
           "conversation_members", "conversations", "blocks", "follows",
           "comments", "reactions", "posts", "refresh_tokens",
           "user_interests", "profiles", "users"

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { EmotionsPage } from '../src/pages/EmotionsPage.jsx';
+import { CalendarPage } from '../src/pages/CalendarPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -41,5 +42,16 @@ describe('@feeltok/web Hi Six UI components', () => {
     expect(html).toContain('Send a Feel (Hi Six)');
     expect(html).toContain('Emotions Index Dashboard');
     expect(html).toContain('Mindfulness');
+  });
+
+  it('renders Emotions Block and Happiness Calendar on CalendarPage', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <CalendarPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Emotions Block');
+    expect(html).toContain('Happiness Calendar');
+    expect(html).toContain('Save Happiness Check-In');
   });
 });

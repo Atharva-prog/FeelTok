@@ -217,6 +217,21 @@ async function seed() {
     });
   }
 
+  // Daily happiness check-ins
+  const existingCheckins = await prisma.dailyCheckin.count();
+  if (existingCheckins === 0) {
+    const today = new Date();
+    const fmt = (offset) => new Date(today.getTime() - offset * 86400000).toISOString().slice(0, 10);
+    await prisma.dailyCheckin.createMany({
+      data: [
+        { userId: maya.id, date: fmt(0), emotion: 'gratitude', note: 'Sunny morning tea' },
+        { userId: maya.id, date: fmt(1), emotion: 'mindfulness', note: 'Evening reflection' },
+        { userId: maya.id, date: fmt(2), emotion: 'love', note: 'Family video call' },
+        { userId: leo.id, date: fmt(0), emotion: 'appreciation', note: 'Team high-fives' }
+      ]
+    });
+  }
+
   console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
 }
 
