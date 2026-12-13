@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addGroupMembersSchema,
   adminUserStatusSchema,
+  buildSmileShareLinks,
   createEmotionActivitySchema,
   createGroupSchema,
   createInviteSchema,
@@ -165,5 +166,16 @@ describe('@feeltok/shared schemas', () => {
     });
     expect(ok.durationHours).toBe(48);
     expect(() => adminUserStatusSchema.parse({ status: 'deleted' })).toThrow();
+  });
+
+  it('builds external Spread Smiles share URLs cleanly', () => {
+    const links = buildSmileShareLinks({
+      url: 'https://feeltok.app/share/post/123',
+      title: 'Gratitude',
+      text: 'Thank you!'
+    });
+    expect(links.whatsapp).toContain('https://wa.me/');
+    expect(links.x).toContain('https://twitter.com/intent/tweet');
+    expect(links.linkedin).toContain('linkedin.com');
   });
 });

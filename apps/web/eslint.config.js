@@ -13,6 +13,7 @@ export default [
         window: 'readonly',
         document: 'readonly',
         navigator: 'readonly',
+        Blob: 'readonly',
         console: 'readonly',
         URL: 'readonly',
         crypto: 'readonly',

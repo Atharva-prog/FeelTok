@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { HI_SIX, HI_SIX_MAP } from '@feeltok/shared/constants';
 import { mobileApi } from '../api/client.js';
 import { GradientBackground } from '../components/GradientBackground.js';
@@ -89,6 +89,16 @@ export function StoriesScreen() {
               <Text style={styles.mutedText} numberOfLines={2}>
                 {item.body}
               </Text>
+              <TouchableOpacity
+                style={[styles.chip, { alignSelf: 'flex-start', marginTop: 6 }]}
+                onPress={() =>
+                  Share.share({
+                    message: `${item.title} — ${item.body.slice(0, 140)} (FeelTok Hi Six)`
+                  })
+                }
+              >
+                <Text style={styles.bodyText}>Spread Smile</Text>
+              </TouchableOpacity>
             </TouchableOpacity>
           );
         }}

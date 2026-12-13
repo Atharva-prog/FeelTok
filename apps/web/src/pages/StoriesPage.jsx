@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BookOpen, Share2, Sparkles } from 'lucide-react';
 import { HI_SIX, HI_SIX_MAP } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 
@@ -154,14 +155,19 @@ export function StoriesPage() {
               <p className="muted" style={{ margin: 0, lineHeight: 1.5 }}>
                 {s.body.length > 160 ? `${s.body.slice(0, 160)}...` : s.body}
               </p>
-              <button
-                type="button"
-                className="btn-ghost"
-                style={{ alignSelf: 'flex-start', minHeight: 38 }}
-                onClick={() => setActiveStory(s)}
-              >
-                Read Story
-              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ minHeight: 38 }}
+                  onClick={() => setActiveStory(s)}
+                >
+                  Read Story
+                </button>
+                <Link to={`/share/story/${s.id}`} className="btn-ghost" style={{ minHeight: 38 }}>
+                  <Share2 size={14} /> Spread Smile
+                </Link>
+              </div>
             </article>
           );
         })

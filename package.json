@@ -17,6 +17,7 @@
     "test": "npm test --workspace=server && npm test --workspace=packages/shared",
     "test:server": "npm test --workspace=server",
     "test:web": "npm test --workspace=apps/web",
+    "test:mobile": "npm test --workspace=apps/mobile",
     "lint": "npm run lint --workspace=server && npm run lint --workspace=apps/web",
     "db:migrate": "npm run db:migrate --workspace=server",
     "db:push": "npm run db:push --workspace=server",

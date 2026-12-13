@@ -4,7 +4,7 @@ FeelTok is a full-stack mood-based social platform built as a JavaScript ES-modu
 
 - **`packages/shared`**: Shared Zod validation schemas, vibe/theme constants, and Axios auto-refresh HTTP API client.
 - **`server/`**: Node.js 20 + Express REST API + Socket.IO real-time messaging + PostgreSQL (Prisma ORM) + AES-256-GCM message encryption + Argon2id password hashing.
-- **`apps/web/`**: React 18 + Vite responsive web application (React source, hooks, Zustand stores, and CSS — **no `.html` files are included** so your HTML teammate can add `index.html` with `<div id="root"></div>` and `<script type="module" src="/src/main.jsx"></script>`).
+- **`apps/web/`**: React 18 + Vite responsive web application (purple/gold glassmorphic theme, Hi Six Emotions Index, Happiness Calendar, Curated Stories, Group Chat, Invites, Share Cards, and Super Admin Control Panel).
 - **`apps/mobile/`**: React Native (Expo) mobile application reusing `@feeltok/shared` and storing refresh tokens in Expo `SecureStore`.
 
 ## Prerequisites
@@ -49,19 +49,35 @@ FeelTok is a full-stack mood-based social platform built as a JavaScript ES-modu
    npm run dev:mobile
    ```
 
-   > **Note for Web HTML integration**: `apps/web/src/main.jsx` mounts React into `#root`. Add your team's `apps/web/index.html` containing `<div id="root"></div>` and `<script type="module" src="/src/main.jsx"></script>`.
+   Demo invite code seeded for `INVITE_ONLY=true`: `FEELTOK-WELCOME-1`.
+
+## Hi Six & Platform Features
+- **Hi Six Emotions**: `love`, `gratitude`, `apology`, `appreciation`, `mindfulness`, `thank_you` alongside the 12 `VIBES`.
+- **Emotions Activities & Index** (`/emotions`): Send positive Feels, track weighted 7-day/30-day Emotions Index and breakdown.
+- **Emotions Block & Happiness Calendar** (`/calendar`): Daily/weekly streak summary and monthly dominant-emotion color calendar.
+- **Invite-Only Onboarding** (`/invites`, `/signup`): Shareable invite codes (`INVITE_ONLY=true`) with first-admin bootstrap and per-user quota.
+- **Story-Based Profiles** (`/onboarding`, `/u/:handle`): 3-step creative wizard with relationship role, Hero Hi Six emotion, and `"My Story"`.
+- **Encrypted Group Chat** (`/messages`): Real-time AES-256-GCM group chats, owner controls, and encrypted system join/leave events.
+- **Push Notifications** (`/notifications`): Expo Push registration, per-trigger preferences, opt-out, and daily happiness reminders.
+- **Curated Stories** (`/stories`): Daily featured story and emotion-filtered editorial stories managed by admins.
+- **Super Admin Panel** (`/admin`): DAU/signup & emotion charts, user search/suspend/ban, activity monitor, and moderation.
+- **Spread Smiles** (`/share/:type/:id`): Public Smile Cards with copyable links, SVG download, and WhatsApp/X/LinkedIn sharing.
 
 ## Security Architecture
 
 - **Password hashing**: Argon2id (`19 MiB` memory, 2 iterations, unique salt per password).
 - **Tokens**: Short-lived 15-minute JWT access tokens (kept in memory on web) + 256-bit rotating refresh tokens stored as SHA-256 hashes with family reuse detection and `httpOnly; SameSite=Strict` cookies + `X-CSRF-Token` check on cookie refresh.
 - **Messaging encryption at rest**: AES-256-GCM with a random 12-byte IV per message and authentication tag verification. Non-members are rejected on both REST and Socket.IO handlers.
-- **Abuse & XSS protection**: Helmet headers, strict CORS allowlist, per-route rate limits (`express-rate-limit` & `rate-limiter-flexible`), Zod validation on all REST and socket inputs, HTML tag stripping on user-generated text, and block-list enforcement across feeds, profiles, search, follows, and messages.
+- **Abuse & XSS protection**: Helmet headers, strict CORS allowlist, per-route rate limits (`express-rate-limit` & `rate-limiter-flexible`), Zod validation on all REST and socket inputs, HTML tag stripping on user-generated text, suspension/ban enforcement on login/REST/sockets, and block-list enforcement across feeds, profiles, search, follows, Feels, groups, and messages.
 
 ## Testing & Linting
 
 ```bash
 npm test
 npm run test:web
+npm run test:mobile
 npm run lint
+npm run build:web
 ```
+
+See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for the complete API reference and manual demo walkthrough.

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, MessageSquare, Pencil, Trash2 } from 'lucide-react';
+import { Flag, MessageSquare, Pencil, Share2, Trash2 } from 'lucide-react';
 import { HI_SIX_MAP, REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
@@ -191,10 +191,23 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
           })}
         </div>
 
-        <Link to={`/post/${post.id}`} className="btn-ghost" style={{ minHeight: 38, padding: '4px 12px' }}>
-          <MessageSquare size={15} />
-          <span>{post.commentCount || 0}</span>
-        </Link>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {post.visibility === 'public' && (
+            <Link
+              to={`/share/post/${post.id}`}
+              className="btn-ghost"
+              style={{ minHeight: 38, padding: '4px 12px' }}
+              aria-label="Spread smile"
+            >
+              <Share2 size={15} />
+              <span>Share</span>
+            </Link>
+          )}
+          <Link to={`/post/${post.id}`} className="btn-ghost" style={{ minHeight: 38, padding: '4px 12px' }}>
+            <MessageSquare size={15} />
+            <span>{post.commentCount || 0}</span>
+          </Link>
+        </div>
       </div>
     </article>
   );
