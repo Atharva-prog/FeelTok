@@ -1,0 +1,45 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { EmotionsPage } from '../src/pages/EmotionsPage.jsx';
+import { PostCard } from '../src/components/PostCard.jsx';
+
+describe('@feeltok/web Hi Six UI components', () => {
+  it('renders PostCard with both Vibe and Hi Six Emotion badges', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <PostCard
+          post={{
+            id: 'p1',
+            authorId: 'u1',
+            caption: 'Grateful for warm coffee today',
+            vibe: 'cozy',
+            emotion: 'gratitude',
+            visibility: 'public',
+            createdAt: new Date().toISOString(),
+            author: { id: 'u1', handle: 'maya', displayName: 'Maya', avatarUrl: '' },
+            reactionCounts: { heart: 2 },
+            totalReactions: 2,
+            myReaction: 'heart',
+            commentCount: 1
+          }}
+        />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Gratitude');
+    expect(html).toContain('Cozy');
+    expect(html).toContain('Grateful for warm coffee today');
+  });
+
+  it('renders Send a Feel and Emotions Index Dashboard on EmotionsPage', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <EmotionsPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Send a Feel (Hi Six)');
+    expect(html).toContain('Emotions Index Dashboard');
+    expect(html).toContain('Mindfulness');
+  });
+});

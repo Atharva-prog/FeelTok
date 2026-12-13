@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Compass,
+  HeartHandshake,
   Home,
   LogOut,
   MessageCircle,
@@ -58,6 +59,7 @@ export function Layout() {
 
   const navItems = [
     { to: '/', label: 'Home', icon: Home },
+    { to: '/emotions', label: 'Feels', icon: HeartHandshake },
     { to: '/search', label: 'Search', icon: Search },
     { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadNotifications },
     { to: '/messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages },

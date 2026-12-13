@@ -15,3 +15,18 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `server/tests/posts_feed.test.js`: creating posts with `emotion` and filtering `/api/feed?emotion=gratitude`.
   - `apps/web/tests/theme.test.js`: `HI_SIX` constant verification.
 - **Decisions:** Kept `Post.emotion` optional/additive alongside `Post.vibe` so all existing posts, feeds, and the 18 baseline tests remain 100% backward-compatible without altering FeelTok's core app design.
+
+---
+
+## FT-HS-02: Emotions-Based Activities & Emotions Index
+- **What was done:**
+  - Added `EmotionActivity` Prisma model (`senderId`, `recipientId?`, `conversationId?`, `emotion`, `message`, `createdAt`) in `server/prisma/schema.prisma` and `server/tests/setupTestDb.js`.
+  - Added `createEmotionActivitySchema` and API methods (`sendFeel`, `getFeelActivities`, `getMyEmotionIndex`, `getEmotionIndexByHandle`) in `@feeltok/shared`.
+  - Implemented `server/src/services/emotions.service.js`, `server/src/controllers/emotions.controller.js`, `server/src/routes/emotions.routes.js` (`/api/emotions/activities`, `/api/emotions/index`, `/api/emotions/index/:handle`), mounted in `server/src/app.js`, and seeded sample Feel activities in `seed.js`.
+  - Built `apps/web/src/pages/EmotionsPage.jsx` ("Send a Feel" + weighted Emotions Index dashboard with 7-day bar chart and Hi Six breakdown), linked in `Layout.jsx` + `App.jsx` + `ProfilePage.jsx`, and `apps/mobile/src/screens/EmotionsScreen.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `createEmotionActivitySchema` validation.
+  - `server/tests/emotions.test.js`: directed & mindfulness Feels, XSS stripping, weighted 7d/30d index + breakdown, notifications, and block enforcement.
+  - `apps/web/tests/components.test.jsx`: SSR React tests for `PostCard` (Vibe + Hi Six) and `EmotionsPage`.
+- **Decisions:** Used lightweight CSS/flex bar charts matching FeelTok's purple/gold theme instead of adding heavy external charting libraries.
+

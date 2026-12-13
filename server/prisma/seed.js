@@ -184,6 +184,39 @@ async function seed() {
     });
   }
 
+  // Emotion activities (Hi Six)
+  const existingActivities = await prisma.emotionActivity.count();
+  if (existingActivities === 0) {
+    await prisma.emotionActivity.createMany({
+      data: [
+        {
+          senderId: maya.id,
+          recipientId: leo.id,
+          emotion: 'appreciation',
+          message: 'Thank you for cheering everyone on during morning runs!'
+        },
+        {
+          senderId: leo.id,
+          recipientId: maya.id,
+          emotion: 'gratitude',
+          message: 'Grateful for your lo-fi playlists and calm energy.'
+        },
+        {
+          senderId: zara.id,
+          recipientId: maya.id,
+          emotion: 'love',
+          message: 'Sending warmth and encouragement for your week!'
+        },
+        {
+          senderId: maya.id,
+          recipientId: null,
+          emotion: 'mindfulness',
+          message: 'Five mindful breaths before starting the day.'
+        }
+      ]
+    });
+  }
+
   console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
 }
 

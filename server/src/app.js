@@ -20,6 +20,7 @@ import notificationsRoutes from './routes/notifications.routes.js';
 import blocksRoutes from './routes/blocks.routes.js';
 import reportsRoutes from './routes/reports.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import emotionsRoutes from './routes/emotions.routes.js';
 
 export function createApp() {
   const app = express();
@@ -76,6 +77,7 @@ export function createApp() {
   app.use('/api/blocks', blocksRoutes);
   app.use('/api/reports', reportsRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/emotions', emotionsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

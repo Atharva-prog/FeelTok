@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Ban, Flag, MessageCircle } from 'lucide-react';
+import { Ban, Flag, HeartHandshake, MessageCircle } from 'lucide-react';
 import { VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
@@ -13,6 +13,7 @@ export function ProfilePage() {
   const targetHandle = handle === 'me' ? me?.profile?.handle : handle;
 
   const [profile, setProfile] = useState(null);
+  const [emotionIndex, setEmotionIndex] = useState(null);
   const [editing, setEditing] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [nameDraft, setNameDraft] = useState('');
@@ -30,6 +31,10 @@ export function ProfilePage() {
       setBioDraft(data.bio || '');
       setNameDraft(data.displayName || '');
       setVibeDraft(data.currentVibe || 'calm');
+      api
+        .getEmotionIndexByHandle(targetHandle)
+        .then((res) => setEmotionIndex(res.index))
+        .catch(() => setEmotionIndex(null));
     } catch (err) {
       setError(err.response?.data?.message || 'Profile unavailable');
     }
@@ -135,6 +140,17 @@ export function ProfilePage() {
                 <button
                   type="button"
                   className="btn-ghost"
+                  onClick={() =>
+                    navigate(
+                      `/emotions?recipientId=${encodeURIComponent(profile.userId)}&handle=${encodeURIComponent(profile.handle)}`
+                    )
+                  }
+                >
+                  <HeartHandshake size={16} /> Send Feel
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
                   onClick={() => setReportTarget({ targetType: 'user', targetId: profile.userId })}
                   aria-label="Report user"
                 >
@@ -165,6 +181,12 @@ export function ProfilePage() {
           <span>
             <strong>{profile.counts.following}</strong> <span className="muted">Following</span>
           </span>
+          {emotionIndex && (
+            <span>
+              <strong style={{ color: 'var(--gold)' }}>{emotionIndex.score}</strong>{' '}
+              <span className="muted">Emotions Index</span>
+            </span>
+          )}
         </div>
 
         {editing && (
