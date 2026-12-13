@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createPostSchema,
+  HI_SIX,
   interestsSchema,
   registerSchema,
   sendMessageSchema,
@@ -43,5 +45,29 @@ describe('@feeltok/shared schemas', () => {
       uploadSignSchema.parse({ contentType: 'image/png', sizeBytes: 6 * 1024 * 1024 })
     ).toThrow();
     expect(VIBES.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('defines all 6 Hi Six emotions and validates optional post emotion', () => {
+    expect(HI_SIX.map((h) => h.id)).toEqual([
+      'love',
+      'gratitude',
+      'apology',
+      'appreciation',
+      'mindfulness',
+      'thank_you'
+    ]);
+    const valid = createPostSchema.parse({
+      caption: 'Thank you for helping today!',
+      vibe: 'calm',
+      emotion: 'thank_you'
+    });
+    expect(valid.emotion).toBe('thank_you');
+    expect(() =>
+      createPostSchema.parse({
+        caption: 'Invalid emotion test',
+        vibe: 'calm',
+        emotion: 'anger'
+      })
+    ).toThrow();
   });
 });

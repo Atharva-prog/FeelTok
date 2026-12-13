@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS "posts" (
   "caption" TEXT NOT NULL,
   "media_url" TEXT,
   "vibe" TEXT NOT NULL,
+  "emotion" TEXT,
   "visibility" TEXT NOT NULL DEFAULT 'public',
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "deleted_at" TIMESTAMP(3)

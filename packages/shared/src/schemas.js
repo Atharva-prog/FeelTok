@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  HI_SIX_IDS,
   LIMITS,
   POST_VISIBILITIES,
   REACTION_TYPES,
@@ -9,6 +10,7 @@ import {
 } from './constants.js';
 
 export const vibeEnum = z.enum(VIBE_IDS);
+export const hiSixEnum = z.enum(HI_SIX_IDS);
 export const visibilityEnum = z.enum(POST_VISIBILITIES);
 export const reactionEnum = z.enum(REACTION_TYPES);
 
@@ -64,6 +66,7 @@ export const createPostSchema = z.object({
     .min(1, 'Caption is required')
     .max(LIMITS.MAX_CAPTION_LENGTH, `Caption must be at most ${LIMITS.MAX_CAPTION_LENGTH} characters`),
   vibe: vibeEnum,
+  emotion: hiSixEnum.optional().nullable(),
   visibility: visibilityEnum.default('public'),
   mediaUrl: z.string().max(1000).optional().nullable()
 });
@@ -71,6 +74,7 @@ export const createPostSchema = z.object({
 export const updatePostSchema = z.object({
   caption: z.string().trim().min(1).max(LIMITS.MAX_CAPTION_LENGTH).optional(),
   vibe: vibeEnum.optional(),
+  emotion: hiSixEnum.optional().nullable(),
   visibility: visibilityEnum.optional()
 });
 

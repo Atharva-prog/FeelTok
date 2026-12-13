@@ -5,7 +5,7 @@ import { serializePost } from './posts.controller.js';
 export async function getFeed(req, res, next) {
   try {
     const viewerId = req.user?.id || null;
-    const { filter, vibe, cursor, limit } = req.query;
+    const { filter, vibe, emotion, cursor, limit } = req.query;
     const take = Math.min(Math.max(Number(limit) || 20, 1), 50);
 
     const blockedIds = viewerId ? await getBlockedUserIds(viewerId) : [];
@@ -26,6 +26,9 @@ export async function getFeed(req, res, next) {
 
     if (vibe) {
       where.vibe = vibe;
+    }
+    if (emotion) {
+      where.emotion = emotion;
     }
 
     if (filter === 'following' && viewerId) {

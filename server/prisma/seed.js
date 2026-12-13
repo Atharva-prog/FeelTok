@@ -101,6 +101,7 @@ async function seed() {
         authorId: maya.id,
         caption: 'Rain on the window and lo-fi chords tonight. Drop your current mood #cozy #nightvibes',
         vibe: 'cozy',
+        emotion: 'gratitude',
         visibility: 'public'
       }
     });
@@ -109,6 +110,7 @@ async function seed() {
         authorId: leo.id,
         caption: 'Just finished a 10K run with the gold sunset hitting the skyline! #fitness #energy',
         vibe: 'energetic',
+        emotion: 'appreciation',
         visibility: 'public'
       }
     });
@@ -117,6 +119,7 @@ async function seed() {
         authorId: zara.id,
         caption: 'Painted a violet galaxy canvas for the weekend exhibition #art #inspired',
         vibe: 'inspired',
+        emotion: 'love',
         visibility: 'public'
       }
     });
@@ -125,6 +128,7 @@ async function seed() {
         authorId: maya.id,
         caption: 'Deep breath in, slow exhale out. Wishing everyone a gentle week #calm',
         vibe: 'calm',
+        emotion: 'mindfulness',
         visibility: 'followers'
       }
     });

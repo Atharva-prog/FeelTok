@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
+import { HI_SIX, HI_SIX_MAP, REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
 import { mobileApi } from '../api/client.js';
 import { GradientBackground } from '../components/GradientBackground.js';
 import { styles } from '../theme/styles.js';
@@ -8,6 +8,7 @@ import { styles } from '../theme/styles.js';
 export function FeedScreen() {
   const [filter, setFilter] = useState('all');
   const [vibe, setVibe] = useState('');
+  const [emotion, setEmotion] = useState('');
   const [posts, setPosts] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -16,12 +17,13 @@ export function FeedScreen() {
     try {
       const params = { filter };
       if (vibe) params.vibe = vibe;
+      if (emotion) params.emotion = emotion;
       const res = await mobileApi.getFeed(params);
       setPosts(res.items || []);
     } finally {
       setRefreshing(false);
     }
-  }, [filter, vibe]);
+  }, [filter, vibe, emotion]);
 
   useEffect(() => {
     load();
@@ -78,6 +80,26 @@ export function FeedScreen() {
             </TouchableOpacity>
           ))}
         </ScrollView>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <TouchableOpacity
+            style={[styles.chip, emotion === '' && styles.chipActive]}
+            onPress={() => setEmotion('')}
+          >
+            <Text style={styles.bodyText}>All Hi Six</Text>
+          </TouchableOpacity>
+          {HI_SIX.map((h) => (
+            <TouchableOpacity
+              key={h.id}
+              style={[styles.chip, emotion === h.id && styles.chipActive]}
+              onPress={() => setEmotion(h.id)}
+            >
+              <Text style={styles.bodyText}>
+                {h.emoji} {h.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
       <FlatList
@@ -97,8 +119,17 @@ export function FeedScreen() {
                 <Text style={styles.heading}>{item.author?.displayName}</Text>
                 <Text style={styles.mutedText}>@{item.author?.handle}</Text>
               </View>
-              <View style={styles.vibeBadge}>
-                <Text style={styles.vibeBadgeText}>{item.vibe}</Text>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {item.emotion && HI_SIX_MAP[item.emotion] ? (
+                  <View style={styles.vibeBadge}>
+                    <Text style={styles.vibeBadgeText}>
+                      {HI_SIX_MAP[item.emotion].emoji} {HI_SIX_MAP[item.emotion].label}
+                    </Text>
+                  </View>
+                ) : null}
+                <View style={styles.vibeBadge}>
+                  <Text style={styles.vibeBadgeText}>{item.vibe}</Text>
+                </View>
               </View>
             </View>
             <Text style={styles.bodyText}>{item.caption}</Text>
