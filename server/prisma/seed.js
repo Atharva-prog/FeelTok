@@ -1,0 +1,193 @@
+import { prisma, disconnectPrisma } from '../src/config/db.js';
+import { hashPassword } from '../src/services/password.service.js';
+import { encrypt } from '../src/services/crypto.service.js';
+
+async function seed() {
+  console.log('Seeding FeelTok database...');
+  const demoPasswordHash = await hashPassword('FeelTokDemo123!');
+
+  const usersData = [
+    {
+      email: 'admin@feeltok.app',
+      role: 'admin',
+      handle: 'feeltok_admin',
+      displayName: 'FeelTok Guardian',
+      bio: 'Keeping the vibes safe, kind, and radiant.',
+      currentVibe: 'focused',
+      interests: ['focused', 'calm', 'grateful', 'inspired']
+    },
+    {
+      email: 'maya@feeltok.app',
+      role: 'user',
+      handle: 'maya_glow',
+      displayName: 'Maya Lin',
+      bio: 'Golden hour playlists, matcha mornings, and soft purple skies.',
+      currentVibe: 'cozy',
+      interests: ['cozy', 'calm', 'inspired', 'chill']
+    },
+    {
+      email: 'leo@feeltok.app',
+      role: 'user',
+      handle: 'leo_pulse',
+      displayName: 'Leo Vance',
+      bio: 'Late-night synth beats and high-voltage workouts.',
+      currentVibe: 'energetic',
+      interests: ['energetic', 'hype', 'happy', 'focused']
+    },
+    {
+      email: 'zara@feeltok.app',
+      role: 'user',
+      handle: 'zara_moon',
+      displayName: 'Zara Noor',
+      bio: 'Sketching dreams under neon rain.',
+      currentVibe: 'inspired',
+      interests: ['inspired', 'nostalgic', 'melancholy', 'calm']
+    }
+  ];
+
+  const createdUsers = {};
+  for (const u of usersData) {
+    const existing = await prisma.user.findUnique({ where: { email: u.email } });
+    if (existing) {
+      createdUsers[u.handle] = existing;
+      continue;
+    }
+
+    const user = await prisma.user.create({
+      data: {
+        email: u.email,
+        passwordHash: demoPasswordHash,
+        role: u.role,
+        profile: {
+          create: {
+            handle: u.handle,
+            displayName: u.displayName,
+            bio: u.bio,
+            currentVibe: u.currentVibe
+          }
+        },
+        interests: {
+          create: u.interests.map((vibe) => ({ vibe }))
+        }
+      }
+    });
+    createdUsers[u.handle] = user;
+  }
+
+  const maya = createdUsers.maya_glow;
+  const leo = createdUsers.leo_pulse;
+  const zara = createdUsers.zara_moon;
+
+  // Follow graph
+  const followPairs = [
+    [maya.id, leo.id],
+    [maya.id, zara.id],
+    [leo.id, maya.id],
+    [zara.id, maya.id]
+  ];
+  for (const [followerId, followeeId] of followPairs) {
+    await prisma.follow.upsert({
+      where: { followerId_followeeId: { followerId, followeeId } },
+      create: { followerId, followeeId },
+      update: {}
+    });
+  }
+
+  // Posts
+  const existingPosts = await prisma.post.count();
+  if (existingPosts === 0) {
+    const post1 = await prisma.post.create({
+      data: {
+        authorId: maya.id,
+        caption: 'Rain on the window and lo-fi chords tonight. Drop your current mood #cozy #nightvibes',
+        vibe: 'cozy',
+        visibility: 'public'
+      }
+    });
+    await prisma.post.create({
+      data: {
+        authorId: leo.id,
+        caption: 'Just finished a 10K run with the gold sunset hitting the skyline! #fitness #energy',
+        vibe: 'energetic',
+        visibility: 'public'
+      }
+    });
+    await prisma.post.create({
+      data: {
+        authorId: zara.id,
+        caption: 'Painted a violet galaxy canvas for the weekend exhibition #art #inspired',
+        vibe: 'inspired',
+        visibility: 'public'
+      }
+    });
+    await prisma.post.create({
+      data: {
+        authorId: maya.id,
+        caption: 'Deep breath in, slow exhale out. Wishing everyone a gentle week #calm',
+        vibe: 'calm',
+        visibility: 'followers'
+      }
+    });
+
+    await prisma.reaction.create({
+      data: { postId: post1.id, userId: leo.id, type: 'sparkle' }
+    });
+    await prisma.comment.create({
+      data: {
+        postId: post1.id,
+        authorId: zara.id,
+        body: 'This cozy energy is exactly what I needed tonight!'
+      }
+    });
+  }
+
+  // Direct encrypted conversation between Maya and Leo
+  const existingConvs = await prisma.conversation.count();
+  if (existingConvs === 0) {
+    const conv = await prisma.conversation.create({
+      data: {
+        type: 'direct',
+        members: {
+          create: [{ userId: maya.id }, { userId: leo.id }]
+        }
+      }
+    });
+
+    const enc1 = encrypt('Hey Leo! Loved your sunset run vibe post today.');
+    await prisma.message.create({
+      data: {
+        conversationId: conv.id,
+        senderId: maya.id,
+        ciphertext: enc1.ct,
+        iv: enc1.iv,
+        authTag: enc1.tag,
+        keyId: enc1.keyId,
+        clientMessageId: 'seed-msg-1'
+      }
+    });
+
+    const enc2 = encrypt('Thanks Maya! Sending calm & golden vibes your way.');
+    await prisma.message.create({
+      data: {
+        conversationId: conv.id,
+        senderId: leo.id,
+        ciphertext: enc2.ct,
+        iv: enc2.iv,
+        authTag: enc2.tag,
+        keyId: enc2.keyId,
+        clientMessageId: 'seed-msg-2'
+      }
+    });
+  }
+
+  console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
+}
+
+seed()
+  .catch((err) => {
+    console.error('Seed failed:', err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await disconnectPrisma();
+  });

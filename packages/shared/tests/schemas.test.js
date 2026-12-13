@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import {
+  interestsSchema,
+  registerSchema,
+  sendMessageSchema,
+  uploadSignSchema,
+  VIBES
+} from '../src/index.js';
+
+describe('@feeltok/shared schemas', () => {
+  it('validates registration payload and normalizes handle/email', () => {
+    const parsed = registerSchema.parse({
+      email: 'Alice@Example.com ',
+      password: 'StrongPassword123!',
+      handle: 'Alice_Vibes',
+      displayName: 'Alice'
+    });
+    expect(parsed.email).toBe('alice@example.com');
+    expect(parsed.handle).toBe('alice_vibes');
+  });
+
+  it('requires at least 3 unique vibes for interests', () => {
+    expect(() => interestsSchema.parse({ vibes: ['calm', 'calm', 'happy'] })).toThrow();
+    const ok = interestsSchema.parse({ vibes: ['calm', 'happy', 'cozy'] });
+    expect(ok.vibes).toHaveLength(3);
+  });
+
+  it('enforces max message length of 2000 chars', () => {
+    expect(() =>
+      sendMessageSchema.parse({
+        conversationId: 'conv-1',
+        clientMessageId: 'cm-1',
+        body: 'x'.repeat(2001)
+      })
+    ).toThrow();
+  });
+
+  it('enforces 5MB upload limit and allowed image types', () => {
+    expect(() =>
+      uploadSignSchema.parse({ contentType: 'application/pdf', sizeBytes: 1024 })
+    ).toThrow();
+    expect(() =>
+      uploadSignSchema.parse({ contentType: 'image/png', sizeBytes: 6 * 1024 * 1024 })
+    ).toThrow();
+    expect(VIBES.length).toBeGreaterThanOrEqual(8);
+  });
+});

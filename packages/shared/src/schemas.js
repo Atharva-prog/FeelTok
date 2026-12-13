@@ -1,0 +1,135 @@
+import { z } from 'zod';
+import {
+  LIMITS,
+  POST_VISIBILITIES,
+  REACTION_TYPES,
+  REPORT_STATUSES,
+  REPORT_TARGET_TYPES,
+  VIBE_IDS
+} from './constants.js';
+
+export const vibeEnum = z.enum(VIBE_IDS);
+export const visibilityEnum = z.enum(POST_VISIBILITIES);
+export const reactionEnum = z.enum(REACTION_TYPES);
+
+export const handleSchema = z
+  .string()
+  .trim()
+  .min(3, 'Handle must be at least 3 characters')
+  .max(LIMITS.MAX_HANDLE_LENGTH, `Handle must be at most ${LIMITS.MAX_HANDLE_LENGTH} characters`)
+  .regex(/^[a-zA-Z0-9_]+$/, 'Handle can only contain letters, numbers, and underscores')
+  .transform((v) => v.toLowerCase());
+
+export const registerSchema = z.object({
+  email: z.string().trim().email('Valid email is required').toLowerCase(),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128, 'Password must be at most 128 characters'),
+  handle: handleSchema,
+  displayName: z
+    .string()
+    .trim()
+    .min(1, 'Display name is required')
+    .max(LIMITS.MAX_DISPLAY_NAME_LENGTH)
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().email('Valid email is required').toLowerCase(),
+  password: z.string().min(1, 'Password is required').max(128)
+});
+
+export const updateProfileSchema = z.object({
+  displayName: z.string().trim().min(1).max(LIMITS.MAX_DISPLAY_NAME_LENGTH).optional(),
+  bio: z.string().trim().max(LIMITS.MAX_BIO_LENGTH).optional(),
+  avatarUrl: z.string().url().max(500).or(z.literal('')).optional(),
+  currentVibe: vibeEnum.optional()
+});
+
+export const interestsSchema = z.object({
+  vibes: z
+    .array(vibeEnum)
+    .min(LIMITS.MIN_INTERESTS, `Select at least ${LIMITS.MIN_INTERESTS} vibes`)
+    .max(LIMITS.MAX_INTERESTS)
+    .transform((arr) => [...new Set(arr)])
+    .refine((arr) => arr.length >= LIMITS.MIN_INTERESTS, {
+      message: `Select at least ${LIMITS.MIN_INTERESTS} unique vibes`
+    })
+});
+
+export const createPostSchema = z.object({
+  caption: z
+    .string()
+    .trim()
+    .min(1, 'Caption is required')
+    .max(LIMITS.MAX_CAPTION_LENGTH, `Caption must be at most ${LIMITS.MAX_CAPTION_LENGTH} characters`),
+  vibe: vibeEnum,
+  visibility: visibilityEnum.default('public'),
+  mediaUrl: z.string().max(1000).optional().nullable()
+});
+
+export const updatePostSchema = z.object({
+  caption: z.string().trim().min(1).max(LIMITS.MAX_CAPTION_LENGTH).optional(),
+  vibe: vibeEnum.optional(),
+  visibility: visibilityEnum.optional()
+});
+
+export const reactionSchema = z.object({
+  type: reactionEnum
+});
+
+export const commentSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, 'Comment cannot be empty')
+    .max(LIMITS.MAX_COMMENT_LENGTH)
+});
+
+export const uploadSignSchema = z.object({
+  contentType: z.enum(LIMITS.ALLOWED_IMAGE_TYPES),
+  sizeBytes: z.number().int().positive().max(LIMITS.MAX_UPLOAD_BYTES, 'Max file size is 5 MB')
+});
+
+export const createConversationSchema = z.object({
+  recipientId: z.string().min(1, 'recipientId is required')
+});
+
+export const sendMessageSchema = z.object({
+  conversationId: z.string().min(1),
+  clientMessageId: z.string().min(1).max(100),
+  body: z
+    .string()
+    .trim()
+    .min(1, 'Message cannot be empty')
+    .max(LIMITS.MAX_MESSAGE_LENGTH, `Message must be at most ${LIMITS.MAX_MESSAGE_LENGTH} characters`)
+});
+
+export const deliveredMessageSchema = z.object({
+  messageId: z.string().min(1)
+});
+
+export const readMessagesSchema = z.object({
+  conversationId: z.string().min(1),
+  upToMessageId: z.string().min(1)
+});
+
+export const typingSchema = z.object({
+  conversationId: z.string().min(1)
+});
+
+export const reportSchema = z.object({
+  targetType: z.enum(REPORT_TARGET_TYPES),
+  targetId: z.string().min(1),
+  reason: z.string().trim().min(3, 'Please provide a reason').max(500)
+});
+
+export const adminReportUpdateSchema = z.object({
+  status: z.enum(REPORT_STATUSES),
+  removeTarget: z.boolean().optional()
+});
+
+export const searchQuerySchema = z.object({
+  q: z.string().trim().max(100).default(''),
+  type: z.enum(['people', 'hashtags', 'vibes']).default('people')
+});

@@ -1,0 +1,183 @@
+import { PGlite } from '@electric-sql/pglite';
+import { PrismaPGlite } from 'pglite-prisma-adapter';
+import { PrismaClient } from '@prisma/client';
+import { setPrismaForTest } from '../src/config/db.js';
+
+const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS "users" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "email" TEXT NOT NULL UNIQUE,
+  "password_hash" TEXT,
+  "role" TEXT NOT NULL DEFAULT 'user',
+  "google_id" TEXT UNIQUE,
+  "failed_login_attempts" INTEGER NOT NULL DEFAULT 0,
+  "locked_until" TIMESTAMP(3),
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "profiles" (
+  "user_id" TEXT NOT NULL PRIMARY KEY REFERENCES "users"("id") ON DELETE CASCADE,
+  "handle" TEXT NOT NULL UNIQUE,
+  "display_name" TEXT NOT NULL,
+  "bio" TEXT NOT NULL DEFAULT '',
+  "avatar_url" TEXT NOT NULL DEFAULT '',
+  "current_vibe" TEXT NOT NULL DEFAULT 'calm'
+);
+
+CREATE TABLE IF NOT EXISTS "user_interests" (
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "vibe" TEXT NOT NULL,
+  PRIMARY KEY ("user_id", "vibe")
+);
+
+CREATE TABLE IF NOT EXISTS "refresh_tokens" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "token_hash" TEXT NOT NULL UNIQUE,
+  "family_id" TEXT NOT NULL,
+  "expires_at" TIMESTAMP(3) NOT NULL,
+  "revoked_at" TIMESTAMP(3),
+  "replaced_by" TEXT,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "posts" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "author_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "caption" TEXT NOT NULL,
+  "media_url" TEXT,
+  "vibe" TEXT NOT NULL,
+  "visibility" TEXT NOT NULL DEFAULT 'public',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "deleted_at" TIMESTAMP(3)
+);
+
+CREATE TABLE IF NOT EXISTS "reactions" (
+  "post_id" TEXT NOT NULL REFERENCES "posts"("id") ON DELETE CASCADE,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "type" TEXT NOT NULL,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("post_id", "user_id")
+);
+
+CREATE TABLE IF NOT EXISTS "comments" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "post_id" TEXT NOT NULL REFERENCES "posts"("id") ON DELETE CASCADE,
+  "author_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "body" TEXT NOT NULL,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "follows" (
+  "follower_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "followee_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("follower_id", "followee_id")
+);
+
+CREATE TABLE IF NOT EXISTS "blocks" (
+  "blocker_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "blocked_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("blocker_id", "blocked_id")
+);
+
+CREATE TABLE IF NOT EXISTS "conversations" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "type" TEXT NOT NULL DEFAULT 'direct',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "conversation_members" (
+  "conversation_id" TEXT NOT NULL REFERENCES "conversations"("id") ON DELETE CASCADE,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "last_read_message_id" TEXT,
+  PRIMARY KEY ("conversation_id", "user_id")
+);
+
+CREATE TABLE IF NOT EXISTS "messages" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "conversation_id" TEXT NOT NULL REFERENCES "conversations"("id") ON DELETE CASCADE,
+  "sender_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "ciphertext" TEXT NOT NULL,
+  "iv" TEXT NOT NULL,
+  "auth_tag" TEXT NOT NULL,
+  "key_id" TEXT NOT NULL DEFAULT 'v1',
+  "client_message_id" TEXT NOT NULL,
+  "type" TEXT NOT NULL DEFAULT 'text',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "delivered_at" TIMESTAMP(3),
+  "deleted_at" TIMESTAMP(3),
+  UNIQUE ("sender_id", "client_message_id")
+);
+
+CREATE TABLE IF NOT EXISTS "notifications" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "type" TEXT NOT NULL,
+  "actor_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "post_id" TEXT REFERENCES "posts"("id") ON DELETE CASCADE,
+  "read_at" TIMESTAMP(3),
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "reports" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "reporter_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "target_type" TEXT NOT NULL,
+  "target_id" TEXT NOT NULL,
+  "reason" TEXT NOT NULL,
+  "status" TEXT NOT NULL DEFAULT 'pending',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "audit_logs" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "actor_id" TEXT REFERENCES "users"("id") ON DELETE SET NULL,
+  "action" TEXT NOT NULL,
+  "meta" JSONB,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+`;
+
+export async function startTestDatabase() {
+  process.env.NODE_ENV = 'test';
+  const db = new PGlite();
+  await db.exec(SCHEMA_SQL);
+
+  const rawAdapter = new PrismaPGlite(db);
+  const adapter = {
+    provider: rawAdapter.provider,
+    adapterName: rawAdapter.adapterName,
+    async connect() {
+      const conn = await rawAdapter.connect();
+      const origGetInfo = conn.getConnectionInfo?.bind(conn);
+      conn.getConnectionInfo = () => ({
+        ...(origGetInfo ? origGetInfo() : {}),
+        supportsRelationJoins: false
+      });
+      return conn;
+    }
+  };
+  const prisma = new PrismaClient({ adapter });
+  await prisma.$connect();
+  setPrismaForTest(prisma);
+
+  return {
+    prisma,
+    async reset() {
+      await db.exec(`
+        TRUNCATE TABLE
+          "audit_logs", "reports", "notifications", "messages",
+          "conversation_members", "conversations", "blocks", "follows",
+          "comments", "reactions", "posts", "refresh_tokens",
+          "user_interests", "profiles", "users"
+        CASCADE;
+      `);
+    },
+    async close() {
+      await prisma.$disconnect();
+      await db.close();
+    }
+  };
+}

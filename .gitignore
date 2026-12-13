@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.expo/
+.env
+.env.local
+.env.*.local
+*.log
+coverage/
+uploads/
+server/prisma/dev.db*
+playwright-report/
+test-results/
