@@ -164,9 +164,12 @@ model Block {
 }
 
 model Conversation {
-  id        String   @id @default(cuid())
-  type      String   @default("direct")
-  createdAt DateTime @default(now()) @map("created_at")
+  id          String   @id @default(cuid())
+  type        String   @default("direct")
+  name        String?
+  avatarUrl   String?  @map("avatar_url")
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
 
   members           ConversationMember[]
   messages          Message[]
@@ -178,6 +181,7 @@ model Conversation {
 model ConversationMember {
   conversationId    String  @map("conversation_id")
   userId            String  @map("user_id")
+  role              String  @default("member")
   lastReadMessageId String? @map("last_read_message_id")
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

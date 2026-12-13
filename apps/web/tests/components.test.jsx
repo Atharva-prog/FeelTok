@@ -6,6 +6,7 @@ import { EmotionsPage } from '../src/pages/EmotionsPage.jsx';
 import { CalendarPage } from '../src/pages/CalendarPage.jsx';
 import { InvitesPage } from '../src/pages/InvitesPage.jsx';
 import { OnboardingPage } from '../src/pages/OnboardingPage.jsx';
+import { ChatWindow } from '../src/components/ChatWindow.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -75,5 +76,40 @@ describe('@feeltok/web Hi Six UI components', () => {
     );
     expect(html).toContain('Your FeelTok Story');
     expect(html).toContain('Pick your Hero Hi Six Emotion');
+  });
+
+  it('renders group ChatWindow with Members control and system message bubble', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ChatWindow
+          conversation={{
+            id: 'c1',
+            type: 'group',
+            name: 'Hi Six Circle',
+            myRole: 'owner',
+            members: [
+              { id: 'u1', handle: 'maya', displayName: 'Maya', role: 'owner' },
+              { id: 'u2', handle: 'leo', displayName: 'Leo', role: 'member' }
+            ]
+          }}
+          messages={[
+            {
+              id: 'm1',
+              type: 'system',
+              senderId: 'u1',
+              body: '@maya created group "Hi Six Circle"',
+              createdAt: new Date().toISOString()
+            }
+          ]}
+          typingUsers={[]}
+          myUserId="u1"
+          loading={false}
+          hasMore={false}
+        />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Hi Six Circle');
+    expect(html).toContain('Members');
+    expect(html).toContain('created group');
   });
 });

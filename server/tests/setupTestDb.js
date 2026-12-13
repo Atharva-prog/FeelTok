@@ -89,12 +89,16 @@ CREATE TABLE IF NOT EXISTS "blocks" (
 CREATE TABLE IF NOT EXISTS "conversations" (
   "id" TEXT NOT NULL PRIMARY KEY,
   "type" TEXT NOT NULL DEFAULT 'direct',
+  "name" TEXT,
+  "avatar_url" TEXT,
+  "created_by_id" TEXT,
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS "conversation_members" (
   "conversation_id" TEXT NOT NULL REFERENCES "conversations"("id") ON DELETE CASCADE,
   "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "role" TEXT NOT NULL DEFAULT 'member',
   "last_read_message_id" TEXT,
   PRIMARY KEY ("conversation_id", "user_id")
 );

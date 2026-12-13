@@ -1,6 +1,25 @@
 import React from 'react';
 
-export function MessageBubble({ message, isMine }) {
+export function MessageBubble({ message, isMine, isGroup = false }) {
+  if (message.type === 'system') {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0' }}>
+        <span
+          className="muted"
+          style={{
+            fontSize: '0.78rem',
+            padding: '4px 12px',
+            borderRadius: 999,
+            background: 'rgba(11, 4, 24, 0.5)',
+            border: '1px solid rgba(196, 181, 253, 0.2)'
+          }}
+        >
+          {message.body}
+        </span>
+      </div>
+    );
+  }
+
   const statusLabel = isMine
     ? message.status === 'read'
       ? 'Read'
@@ -20,6 +39,11 @@ export function MessageBubble({ message, isMine }) {
         gap: 4
       }}
     >
+      {isGroup && !isMine && message.sender?.handle && (
+        <span className="muted" style={{ fontSize: '0.74rem', paddingLeft: 4 }}>
+          @{message.sender.handle}
+        </span>
+      )}
       <div
         style={{
           maxWidth: '78%',

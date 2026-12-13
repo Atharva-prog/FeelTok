@@ -139,6 +139,19 @@ export function createFeelTokApi(http) {
     // Messaging
     getConversations: () => http.get('/api/conversations').then((r) => r.data),
     createConversation: (recipientId) => http.post('/api/conversations', { recipientId }).then((r) => r.data),
+    createGroupConversation: (data) => http.post('/api/conversations/groups', data).then((r) => r.data),
+    renameGroup: (conversationId, name) =>
+      http.patch(`/api/conversations/${encodeURIComponent(conversationId)}`, { name }).then((r) => r.data),
+    addGroupMembers: (conversationId, memberIds) =>
+      http
+        .post(`/api/conversations/${encodeURIComponent(conversationId)}/members`, { memberIds })
+        .then((r) => r.data),
+    removeGroupMember: (conversationId, userId) =>
+      http
+        .delete(`/api/conversations/${encodeURIComponent(conversationId)}/members/${encodeURIComponent(userId)}`)
+        .then((r) => r.data),
+    leaveGroup: (conversationId) =>
+      http.post(`/api/conversations/${encodeURIComponent(conversationId)}/leave`).then((r) => r.data),
     getMessages: (conversationId, params = {}) =>
       http.get(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, { params }).then((r) => r.data),
 

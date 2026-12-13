@@ -197,6 +197,34 @@ async function seed() {
         clientMessageId: 'seed-msg-2'
       }
     });
+
+    const groupConv = await prisma.conversation.create({
+      data: {
+        type: 'group',
+        name: 'Hi Six Circle',
+        createdById: maya.id,
+        members: {
+          create: [
+            { userId: maya.id, role: 'owner' },
+            { userId: leo.id, role: 'member' },
+            { userId: zara.id, role: 'member' }
+          ]
+        }
+      }
+    });
+
+    const grpEnc = encrypt('Welcome everyone to our Hi Six gratitude & support circle!');
+    await prisma.message.create({
+      data: {
+        conversationId: groupConv.id,
+        senderId: maya.id,
+        ciphertext: grpEnc.ct,
+        iv: grpEnc.iv,
+        authTag: grpEnc.tag,
+        keyId: grpEnc.keyId,
+        clientMessageId: 'seed-grp-1'
+      }
+    });
   }
 
   // Emotion activities (Hi Six)

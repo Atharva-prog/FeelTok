@@ -162,3 +162,17 @@ export const createInviteSchema = z.object({
   email: z.string().trim().email('Valid email required').toLowerCase().optional().or(z.literal('')),
   phone: z.string().trim().max(30).optional().or(z.literal(''))
 });
+
+export const createGroupSchema = z.object({
+  name: z.string().trim().min(1, 'Group name is required').max(60),
+  memberIds: z.array(z.string().min(1)).min(1, 'Select at least 1 member').max(49),
+  avatarUrl: z.string().max(500).optional().nullable()
+});
+
+export const renameGroupSchema = z.object({
+  name: z.string().trim().min(1, 'Group name is required').max(60)
+});
+
+export const addGroupMembersSchema = z.object({
+  memberIds: z.array(z.string().min(1)).min(1).max(49)
+});
