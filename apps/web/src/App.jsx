@@ -15,6 +15,7 @@ import { MessagesPage } from './pages/MessagesPage.jsx';
 import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { BlockedUsersPage } from './pages/BlockedUsersPage.jsx';
 import { AdminPage } from './pages/AdminPage.jsx';
+import { EmotionsPage } from './pages/EmotionsPage.jsx';
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const user = useAuthStore((s) => s.user);
@@ -82,6 +83,7 @@ export function App() {
           <Route path="/messages" element={<MessagesPage />} />
           <Route path="/messages/:id" element={<MessagesPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/emotions" element={<EmotionsPage />} />
           <Route path="/settings/blocked" element={<BlockedUsersPage />} />
           <Route
             path="/admin"

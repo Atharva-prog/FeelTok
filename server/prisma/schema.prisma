@@ -34,6 +34,8 @@ model User {
   notificationsActed  Notification[]       @relation("NotificationActor")
   reportsSubmitted    Report[]
   auditLogs           AuditLog[]
+  feelsSent           EmotionActivity[]    @relation("EmotionSender")
+  feelsReceived       EmotionActivity[]    @relation("EmotionRecipient")
 
   @@map("users")
 }
@@ -160,8 +162,9 @@ model Conversation {
   type      String   @default("direct")
   createdAt DateTime @default(now()) @map("created_at")
 
-  members  ConversationMember[]
-  messages Message[]
+  members           ConversationMember[]
+  messages          Message[]
+  emotionActivities EmotionActivity[]
 
   @@map("conversations")
 }
@@ -244,4 +247,23 @@ model AuditLog {
 
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model EmotionActivity {
+  id             String   @id @default(cuid())
+  senderId       String   @map("sender_id")
+  recipientId    String?  @map("recipient_id")
+  conversationId String?  @map("conversation_id")
+  emotion        String
+  message        String   @default("")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  sender       User          @relation("EmotionSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient    User?         @relation("EmotionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, createdAt])
+  @@index([recipientId, createdAt])
+  @@index([conversationId, createdAt])
+  @@map("emotion_activities")
 }

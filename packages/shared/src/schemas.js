@@ -137,3 +137,10 @@ export const searchQuerySchema = z.object({
   q: z.string().trim().max(100).default(''),
   type: z.enum(['people', 'hashtags', 'vibes']).default('people')
 });
+
+export const createEmotionActivitySchema = z.object({
+  emotion: hiSixEnum,
+  recipientId: z.string().min(1).optional().nullable(),
+  conversationId: z.string().min(1).optional().nullable(),
+  message: z.string().trim().max(500, 'Message must be at most 500 characters').optional().default('')
+});

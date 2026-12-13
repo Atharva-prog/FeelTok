@@ -139,6 +139,16 @@ CREATE TABLE IF NOT EXISTS "audit_logs" (
   "meta" JSONB,
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS "emotion_activities" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "sender_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "recipient_id" TEXT REFERENCES "users"("id") ON DELETE CASCADE,
+  "conversation_id" TEXT REFERENCES "conversations"("id") ON DELETE CASCADE,
+  "emotion" TEXT NOT NULL,
+  "message" TEXT NOT NULL DEFAULT '',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `;
 
 export async function startTestDatabase() {
@@ -169,7 +179,7 @@ export async function startTestDatabase() {
     async reset() {
       await db.exec(`
         TRUNCATE TABLE
-          "audit_logs", "reports", "notifications", "messages",
+          "emotion_activities", "audit_logs", "reports", "notifications", "messages",
           "conversation_members", "conversations", "blocks", "follows",
           "comments", "reactions", "posts", "refresh_tokens",
           "user_interests", "profiles", "users"

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createEmotionActivitySchema,
   createPostSchema,
   HI_SIX,
   interestsSchema,
@@ -68,6 +69,18 @@ describe('@feeltok/shared schemas', () => {
         vibe: 'calm',
         emotion: 'anger'
       })
+    ).toThrow();
+  });
+
+  it('validates emotion activity payloads for Hi Six Feels', () => {
+    const ok = createEmotionActivitySchema.parse({
+      emotion: 'appreciation',
+      recipientId: 'user-2',
+      message: 'Thanks for mentoring me!'
+    });
+    expect(ok.emotion).toBe('appreciation');
+    expect(() =>
+      createEmotionActivitySchema.parse({ emotion: 'envy', message: 'nope' })
     ).toThrow();
   });
 });

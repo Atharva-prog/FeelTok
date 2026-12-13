@@ -153,6 +153,13 @@ export function createFeelTokApi(http) {
     submitReport: (data) => http.post('/api/reports', data).then((r) => r.data),
     getAdminStats: () => http.get('/api/admin/stats').then((r) => r.data),
     getAdminReports: (params = {}) => http.get('/api/admin/reports', { params }).then((r) => r.data),
-    updateAdminReport: (id, data) => http.patch(`/api/admin/reports/${encodeURIComponent(id)}`, data).then((r) => r.data)
+    updateAdminReport: (id, data) => http.patch(`/api/admin/reports/${encodeURIComponent(id)}`, data).then((r) => r.data),
+
+    // Hi Six Emotions & Index
+    sendFeel: (data) => http.post('/api/emotions/activities', data).then((r) => r.data),
+    getFeelActivities: () => http.get('/api/emotions/activities').then((r) => r.data),
+    getMyEmotionIndex: () => http.get('/api/emotions/index').then((r) => r.data),
+    getEmotionIndexByHandle: (handle) =>
+      http.get(`/api/emotions/index/${encodeURIComponent(handle)}`).then((r) => r.data)
   };
 }
