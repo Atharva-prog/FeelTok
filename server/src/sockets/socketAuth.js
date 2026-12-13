@@ -1,13 +1,15 @@
+import { assertAccountActive } from '../middleware/auth.js';
 import { verifyAccessToken } from '../services/token.service.js';
 
-export function socketAuth(socket, next) {
+export async function socketAuth(socket, next) {
   try {
     const token = socket.handshake.auth?.token;
     const payload = verifyAccessToken(token);
-    socket.data.userId = payload.sub;
-    socket.data.role = payload.role || 'user';
+    const user = await assertAccountActive(payload.sub);
+    socket.data.userId = user.id;
+    socket.data.role = user.role || 'user';
     return next();
-  } catch {
-    return next(new Error('UNAUTHORIZED'));
+  } catch (err) {
+    return next(new Error(err?.code || 'UNAUTHORIZED'));
   }
 }

@@ -113,6 +113,21 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `StoriesPage` SSR render check.
 - **Decisions:** Derived the daily featured story deterministically by UTC day index over published stories so it works reliably without extra cron state.
 
+---
+
+## FT-HS-09: Super Admin Panel & Enforcement
+- **What was done:**
+  - Added `super_admin` role in `USER_ROLES` and `User` suspension/ban fields (`status`, `suspendedUntil`, `banReason`) in `schema.prisma` and `setupTestDb.js`.
+  - Enforced suspension/ban across `login`, `refresh`, `requireAuth` (`assertAccountActive`), and `socketAuth` (`sockets/socketAuth.js`).
+  - Expanded `server/src/routes/admin.routes.js` with `/stats` (7-day DAU/signups & Hi Six emotions distribution), `/users`, `/users/:id` (Emotions Index + reports), `/users/:id/status` (suspend/unsuspend/ban + token revocation + `AuditLog`), `/activity` (date-filtered monitor), `/groups` & `/posts` moderation.
+  - Upgraded `apps/web/src/pages/AdminPage.jsx` with tabbed Overview & Charts, Users, Activity Monitor, and Moderation & Stories views.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `adminUserStatusSchema`.
+  - `server/tests/super_admin.test.js`: user search/detail, suspend enforcement on REST/login/Socket.IO, unsuspend, stats/charts, activity monitor, and post/group moderation + `AuditLog`.
+  - `apps/web/tests/components.test.jsx`: `AdminPage` Super Admin tabs render check.
+- **Decisions:** Verified `User.status` inside `requireAuth` and `socketAuth` directly from DB so an admin suspension/ban takes effect immediately without waiting for 15-minute JWT expiry.
+
+
 
 
 

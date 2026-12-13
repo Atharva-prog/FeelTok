@@ -42,7 +42,7 @@ export const REACTION_EMOJIS = {
 
 export const REPORT_TARGET_TYPES = ['post', 'user', 'message', 'comment'];
 export const REPORT_STATUSES = ['pending', 'reviewed', 'dismissed', 'removed'];
-export const USER_ROLES = ['user', 'admin'];
+export const USER_ROLES = ['user', 'admin', 'super_admin'];
 
 export const RELATIONSHIP_ROLES = [
   'Friend',

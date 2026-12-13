@@ -206,3 +206,9 @@ export const updateStorySchema = z.object({
   coverUrl: z.string().url().max(500).optional().nullable().or(z.literal('')),
   status: z.enum(['draft', 'published']).optional()
 });
+
+export const adminUserStatusSchema = z.object({
+  status: z.enum(['active', 'suspended', 'banned']),
+  reason: z.string().trim().max(300).optional().default(''),
+  durationHours: z.coerce.number().int().min(1).max(8760).optional()
+});
