@@ -54,6 +54,7 @@ export const LIMITS = {
   MAX_DISPLAY_NAME_LENGTH: 50,
   MAX_HANDLE_LENGTH: 30,
   MAX_UPLOAD_BYTES: 5 * 1024 * 1024,
+  MAX_INVITES_PER_USER: 10,
   ALLOWED_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 };
 

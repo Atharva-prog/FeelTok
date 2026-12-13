@@ -12,7 +12,8 @@ import {
   Search,
   Shield,
   ShieldAlert,
-  User
+  User,
+  UserPlus
 } from 'lucide-react';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
@@ -112,6 +113,14 @@ export function Layout() {
               </NavLink>
             );
           })}
+
+          <NavLink
+            to="/invites"
+            className={({ isActive }) => `nav-item touch-target ${isActive ? 'active' : ''}`}
+          >
+            <UserPlus size={20} />
+            <span className="nav-label">Invites</span>
+          </NavLink>
 
           <NavLink
             to="/settings/blocked"

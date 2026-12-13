@@ -232,6 +232,19 @@ async function seed() {
     });
   }
 
+  // Sample invite code for INVITE_ONLY=true demo onboarding
+  const existingInvites = await prisma.invite.count();
+  if (existingInvites === 0) {
+    await prisma.invite.create({
+      data: {
+        code: 'FEELTOK-WELCOME-1',
+        inviterId: maya.id,
+        status: 'pending',
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      }
+    });
+  }
+
   console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
 }
 

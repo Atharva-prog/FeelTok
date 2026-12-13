@@ -13,6 +13,7 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [handle, setHandle] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +22,7 @@ export function AuthScreen() {
     setBusy(true);
     try {
       const res = isSignup
-        ? await mobileApi.register({ email, password, handle, displayName })
+        ? await mobileApi.register({ email, password, handle, displayName, inviteCode })
         : await mobileApi.login({ email, password });
 
       await useMobileAuthStore.getState().setSession({
@@ -75,6 +76,14 @@ export function AuthScreen() {
                 placeholderTextColor="#C4B5FD88"
                 value={displayName}
                 onChangeText={setDisplayName}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Invite Code (e.g. FEELTOK-WELCOME-1)"
+                placeholderTextColor="#C4B5FD88"
+                autoCapitalize="characters"
+                value={inviteCode}
+                onChangeText={setInviteCode}
               />
             </>
           )}

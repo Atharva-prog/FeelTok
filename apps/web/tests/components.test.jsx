@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { EmotionsPage } from '../src/pages/EmotionsPage.jsx';
 import { CalendarPage } from '../src/pages/CalendarPage.jsx';
+import { InvitesPage } from '../src/pages/InvitesPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -53,5 +54,15 @@ describe('@feeltok/web Hi Six UI components', () => {
     expect(html).toContain('Emotions Block');
     expect(html).toContain('Happiness Calendar');
     expect(html).toContain('Save Happiness Check-In');
+  });
+
+  it('renders Invite a Friend UI on InvitesPage', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <InvitesPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Invite a Friend');
+    expect(html).toContain('Generate Invite Link');
   });
 });

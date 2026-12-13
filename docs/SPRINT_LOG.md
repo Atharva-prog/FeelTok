@@ -44,4 +44,19 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `CalendarPage` SSR render check.
 - **Decisions:** Stored `DailyCheckin.date` as `YYYY-MM-DD` strings so day lookup and unique constraints stay deterministic across timezones.
 
+---
+
+## FT-HS-04: Invite-Only Onboarding & Invite-a-Friend
+- **What was done:**
+  - Added `Invite` Prisma model (`code` unique, `inviterId`, `email?`, `phone?`, `status`, `expiresAt`, `acceptedById?`) in `schema.prisma` and `setupTestDb.js`.
+  - Added `INVITE_ONLY` support in `server/src/config/env.js` and `.env.example`, `inviteRateLimiter` in `rateLimit.js`, and `inviteCode` validation + first-admin bootstrap + `invite_accepted` notification in `auth.controller.js`.
+  - Implemented `server/src/routes/invites.routes.js` (`/api/invites/config`, `/api/invites/validate/:code`, `GET/POST /api/invites` with 10-invite quota) and seeded `FEELTOK-WELCOME-1` in `seed.js`.
+  - Added invite code signup input in `AuthPage.jsx` & `AuthScreen.js`, built `InvitesPage.jsx` (`/invites`), and added "Invite a Friend" in mobile `ProfileScreen.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `createInviteSchema`.
+  - `server/tests/invites.test.js`: admin bootstrap, `INVITE_ONLY=true` enforcement, email-targeted invites, invite reuse rejection, notifications, and 10-invite quota.
+  - `apps/web/tests/components.test.jsx`: `InvitesPage` SSR render check.
+- **Decisions:** Defaulted `INVITE_ONLY` to `true` in `.env.example`/non-test environments and `false` in `NODE_ENV=test` unless explicitly toggled so all 18 baseline tests continue passing while `INVITE_ONLY=true` is thoroughly tested.
+
+
 

@@ -160,6 +160,19 @@ CREATE TABLE IF NOT EXISTS "daily_checkins" (
   "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE ("user_id", "date")
 );
+
+CREATE TABLE IF NOT EXISTS "invites" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "code" TEXT NOT NULL UNIQUE,
+  "inviter_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "email" TEXT,
+  "phone" TEXT,
+  "status" TEXT NOT NULL DEFAULT 'pending',
+  "expires_at" TIMESTAMP(3) NOT NULL,
+  "accepted_by_id" TEXT REFERENCES "users"("id") ON DELETE SET NULL,
+  "accepted_at" TIMESTAMP(3),
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `;
 
 export async function startTestDatabase() {
@@ -190,7 +203,7 @@ export async function startTestDatabase() {
     async reset() {
       await db.exec(`
         TRUNCATE TABLE
-          "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
+          "invites", "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
           "conversation_members", "conversations", "blocks", "follows",
           "comments", "reactions", "posts", "refresh_tokens",
           "user_interests", "profiles", "users"

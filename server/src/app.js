@@ -22,6 +22,7 @@ import reportsRoutes from './routes/reports.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import emotionsRoutes from './routes/emotions.routes.js';
 import calendarRoutes from './routes/calendar.routes.js';
+import invitesRoutes from './routes/invites.routes.js';
 
 export function createApp() {
   const app = express();
@@ -80,6 +81,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/emotions', emotionsRoutes);
   app.use('/api/calendar', calendarRoutes);
+  app.use('/api/invites', invitesRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

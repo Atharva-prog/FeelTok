@@ -165,6 +165,12 @@ export function createFeelTokApi(http) {
       http.get('/api/emotions/block', { params: { period } }).then((r) => r.data),
     getCalendar: (month) =>
       http.get('/api/calendar', { params: month ? { month } : {} }).then((r) => r.data),
-    saveDailyCheckin: (data) => http.post('/api/calendar/checkin', data).then((r) => r.data)
+    saveDailyCheckin: (data) => http.post('/api/calendar/checkin', data).then((r) => r.data),
+
+    // Invites
+    getInviteConfig: () => http.get('/api/invites/config').then((r) => r.data),
+    createInvite: (data = {}) => http.post('/api/invites', data).then((r) => r.data),
+    getMyInvites: () => http.get('/api/invites').then((r) => r.data),
+    validateInvite: (code) => http.get(`/api/invites/validate/${encodeURIComponent(code)}`).then((r) => r.data)
   };
 }
