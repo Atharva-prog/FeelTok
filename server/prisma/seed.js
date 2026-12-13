@@ -2,7 +2,7 @@ import { prisma, disconnectPrisma } from '../src/config/db.js';
 import { hashPassword } from '../src/services/password.service.js';
 import { encrypt } from '../src/services/crypto.service.js';
 
-async function seed() {
+export async function seedDatabase() {
   console.log('Seeding FeelTok database...');
   const demoPasswordHash = await hashPassword('FeelTokDemo123!');
 
@@ -350,11 +350,14 @@ async function seed() {
   console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
 }
 
-seed()
-  .catch((err) => {
-    console.error('Seed failed:', err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await disconnectPrisma();
-  });
+const isDirectRun = process.argv[1]?.replace(/\\/g, '/').endsWith('/prisma/seed.js');
+if (isDirectRun) {
+  seedDatabase()
+    .catch((err) => {
+      console.error('Seed failed:', err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await disconnectPrisma();
+    });
+}
