@@ -19,6 +19,7 @@ import { EmotionsPage } from './pages/EmotionsPage.jsx';
 import { CalendarPage } from './pages/CalendarPage.jsx';
 import { InvitesPage } from './pages/InvitesPage.jsx';
 import { StoriesPage } from './pages/StoriesPage.jsx';
+import { ShareCardPage } from './pages/ShareCardPage.jsx';
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const user = useAuthStore((s) => s.user);
@@ -62,6 +63,7 @@ export function App() {
       <Routes>
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/share/:type/:id" element={<ShareCardPage />} />
         <Route
           path="/onboarding"
           element={

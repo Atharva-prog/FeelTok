@@ -127,6 +127,22 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `AdminPage` Super Admin tabs render check.
 - **Decisions:** Verified `User.status` inside `requireAuth` and `socketAuth` directly from DB so an admin suspension/ban takes effect immediately without waiting for 15-minute JWT expiry.
 
+---
+
+## FT-HS-10: Platforms to Spread Smiles & Mobile Test Suite
+- **What was done:**
+  - Added `buildSmileShareLinks` in `packages/shared/src/constants.js` and `getShareCard` in `packages/shared/src/apiClient.js`.
+  - Created `server/src/routes/share.routes.js` (`GET /api/share/:type/:id`) serving public `post` and `published` `story` cards and participant-only `feel` cards without leaking private data.
+  - Built `apps/web/src/pages/ShareCardPage.jsx` (`/share/:type/:id`) with Copy Link, downloadable SVG Smile Card, and WhatsApp/X/LinkedIn sharing; linked from `PostCard.jsx` and `StoriesPage.jsx`; added native `Share.share` on `apps/mobile/src/screens/StoriesScreen.js`.
+  - Added mobile unit/logic test suite (`apps/mobile/tests/mobile.test.js`) + `test:mobile` workspace script, and updated `README.md` + `docs/API_ENDPOINTS.md`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `buildSmileShareLinks` URL formatting.
+  - `server/tests/share.test.js`: public vs private/draft share card access control.
+  - `apps/web/tests/components.test.jsx`: `ShareCardPage` render check.
+  - `apps/mobile/tests/mobile.test.js`: `SecureStore` session persistence & mobile story onboarding/share logic.
+- **Decisions:** Used dependency-free SVG Smile Card generation and standard Web Share / deep-link URLs to avoid bloated image-rendering packages.
+
+
 
 
 

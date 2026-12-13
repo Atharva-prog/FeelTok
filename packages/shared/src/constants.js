@@ -99,3 +99,14 @@ export const THEME_TOKENS = {
   },
   font: 'Inter, Arial, sans-serif'
 };
+
+export function buildSmileShareLinks({ url, title, text }) {
+  const safeUrl = encodeURIComponent(url || '');
+  const combined = encodeURIComponent(`${title ? `${title} — ` : ''}${text || ''}`.trim());
+  return {
+    copyUrl: url || '',
+    whatsapp: `https://wa.me/?text=${combined}%20${safeUrl}`,
+    x: `https://twitter.com/intent/tweet?text=${combined}&url=${safeUrl}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${safeUrl}`
+  };
+}

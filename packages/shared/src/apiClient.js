@@ -210,6 +210,10 @@ export function createFeelTokApi(http) {
     updateStory: (id, data) => http.patch(`/api/stories/${encodeURIComponent(id)}`, data).then((r) => r.data),
     publishStory: (id) => http.post(`/api/stories/${encodeURIComponent(id)}/publish`).then((r) => r.data),
     unpublishStory: (id) => http.post(`/api/stories/${encodeURIComponent(id)}/unpublish`).then((r) => r.data),
-    deleteStory: (id) => http.delete(`/api/stories/${encodeURIComponent(id)}`).then((r) => r.data)
+    deleteStory: (id) => http.delete(`/api/stories/${encodeURIComponent(id)}`).then((r) => r.data),
+
+    // Platforms to Spread Smiles
+    getShareCard: (type, id) =>
+      http.get(`/api/share/${encodeURIComponent(type)}/${encodeURIComponent(id)}`).then((r) => r.data)
   };
 }

@@ -10,6 +10,7 @@ import { ChatWindow } from '../src/components/ChatWindow.jsx';
 import { NotificationsPage } from '../src/pages/NotificationsPage.jsx';
 import { StoriesPage } from '../src/pages/StoriesPage.jsx';
 import { AdminPage } from '../src/pages/AdminPage.jsx';
+import { ShareCardPage } from '../src/pages/ShareCardPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -145,5 +146,14 @@ describe('@feeltok/web Hi Six UI components', () => {
     expect(html).toContain('Super Admin Control Panel');
     expect(html).toContain('Overview &amp; Charts');
     expect(html).toContain('Activity Monitor');
+  });
+
+  it('renders ShareCardPage Smile Card container', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ShareCardPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('FeelTok Smile Card');
   });
 });
