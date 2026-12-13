@@ -71,6 +71,21 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `OnboardingPage` wizard SSR render check.
 - **Decisions:** Kept the mandatory 3+ vibes interest step as Step 3 of the creative wizard so existing onboarding redirects and constraints remain intact.
 
+---
+
+## FT-HS-06: Group Creation & Real-Time Group Chat
+- **What was done:**
+  - Extended `Conversation` (`name`, `avatarUrl`, `createdById`) and `ConversationMember` (`role`: `owner`/`member`) in `schema.prisma` and `setupTestDb.js`.
+  - Added `createGroupSchema`, `renameGroupSchema`, `addGroupMembersSchema` and client methods in `@feeltok/shared`.
+  - Implemented group creation, rename, add/remove members, leave group (with automatic owner transfer), AES-256-GCM encrypted system join/leave/rename messages, and Socket.IO room broadcasts in `conversation.service.js`, `message.service.js`, `messages.routes.js`, and `sockets/index.js`.
+  - Updated `ConversationList.jsx`, `ChatWindow.jsx`, `MessageBubble.jsx`, `MessagesPage.jsx`, `MessagesScreen.js`, `ChatScreen.js`, and `seed.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `createGroupSchema` & `addGroupMembersSchema`.
+  - `server/tests/group_chat.test.js`: real-time 2-member + outsider Socket.IO broadcast, encrypted system messages at rest, owner-only rename/add, leave + ownership transfer, and blocked-user exclusion.
+  - `apps/web/tests/components.test.jsx`: group `ChatWindow` & system `MessageBubble` render checks.
+- **Decisions:** Encrypted system events (`type: 'system'`) with the same AES-256-GCM pipeline so zero plaintext message bodies are ever stored in the `messages` table.
+
+
 
 
 

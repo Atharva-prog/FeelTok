@@ -26,19 +26,22 @@ export function MessagesScreen({ navigation }) {
           </View>
         }
         renderItem={({ item }) => {
+          const isGroup = item.type === 'group';
           const peer = item.participants?.[0];
+          const title = isGroup ? item.name || 'Group Chat' : peer?.displayName || 'FeelTok User';
           return (
             <TouchableOpacity
               style={styles.glassCard}
               onPress={() =>
                 navigation.navigate('Chat', {
                   conversationId: item.id,
-                  title: peer?.displayName || 'Chat'
+                  title,
+                  isGroup
                 })
               }
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={styles.heading}>{peer?.displayName || 'FeelTok User'}</Text>
+                <Text style={styles.heading}>{title}</Text>
                 {item.unreadCount > 0 ? (
                   <View style={styles.vibeBadge}>
                     <Text style={styles.vibeBadgeText}>{item.unreadCount} new</Text>
@@ -46,7 +49,8 @@ export function MessagesScreen({ navigation }) {
                 ) : null}
               </View>
               <Text style={styles.mutedText} numberOfLines={1}>
-                {item.lastMessage?.body || `@${peer?.handle}`}
+                {item.lastMessage?.body ||
+                  (isGroup ? `${(item.members?.length || item.participants?.length + 1)} members` : `@${peer?.handle}`)}
               </Text>
             </TouchableOpacity>
           );

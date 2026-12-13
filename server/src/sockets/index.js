@@ -6,6 +6,12 @@ import { socketAuth } from './socketAuth.js';
 import { registerChatHandlers } from './chat.handlers.js';
 import { registerPresence } from './presence.js';
 
+let activeIo = null;
+
+export function getIo() {
+  return activeIo;
+}
+
 export function initSockets(httpServer) {
   const allowedOrigins = getAllowedOrigins();
 
@@ -22,6 +28,7 @@ export function initSockets(httpServer) {
   });
 
   io.use(socketAuth);
+  activeIo = io;
   setNotificationIo(io);
 
   io.on('connection', async (socket) => {

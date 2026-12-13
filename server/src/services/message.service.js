@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { prisma } from '../config/db.js';
 import { decrypt, encrypt } from './crypto.service.js';
 import { assertMember, assertNotBlockedInConversation } from './conversation.service.js';
@@ -14,6 +15,14 @@ function formatDecryptedMessage(row) {
     id: row.id,
     conversationId: row.conversationId,
     senderId: row.senderId,
+    sender: row.sender?.profile
+      ? {
+          id: row.sender.id,
+          handle: row.sender.profile.handle,
+          displayName: row.sender.profile.displayName,
+          avatarUrl: row.sender.profile.avatarUrl
+        }
+      : null,
     body,
     clientMessageId: row.clientMessageId,
     type: row.type,
@@ -22,7 +31,10 @@ function formatDecryptedMessage(row) {
   };
 }
 
-export async function createEncryptedMessage(senderId, { conversationId, clientMessageId, body }) {
+export async function createEncryptedMessage(
+  senderId,
+  { conversationId, clientMessageId, body, type = 'text' }
+) {
   await assertMember(senderId, conversationId);
   await assertNotBlockedInConversation(senderId, conversationId);
 
@@ -30,6 +42,11 @@ export async function createEncryptedMessage(senderId, { conversationId, clientM
   const existing = await prisma.message.findUnique({
     where: {
       senderId_clientMessageId: { senderId, clientMessageId }
+    },
+    include: {
+      sender: {
+        select: { id: true, profile: { select: { handle: true, displayName: true, avatarUrl: true } } }
+      }
     }
   });
   if (existing) {
@@ -47,10 +64,38 @@ export async function createEncryptedMessage(senderId, { conversationId, clientM
       authTag: encrypted.tag,
       keyId: encrypted.keyId,
       clientMessageId,
-      type: 'text'
+      type
+    },
+    include: {
+      sender: {
+        select: { id: true, profile: { select: { handle: true, displayName: true, avatarUrl: true } } }
+      }
     }
   });
 
+  return formatDecryptedMessage(created);
+}
+
+export async function createSystemMessage(conversationId, actorId, body) {
+  const clientMessageId = `sys-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  const encrypted = encrypt(body);
+  const created = await prisma.message.create({
+    data: {
+      conversationId,
+      senderId: actorId,
+      ciphertext: encrypted.ct,
+      iv: encrypted.iv,
+      authTag: encrypted.tag,
+      keyId: encrypted.keyId,
+      clientMessageId,
+      type: 'system'
+    },
+    include: {
+      sender: {
+        select: { id: true, profile: { select: { handle: true, displayName: true, avatarUrl: true } } }
+      }
+    }
+  });
   return formatDecryptedMessage(created);
 }
 
@@ -65,7 +110,12 @@ export async function getMessagesForConversation(userId, conversationId, { curso
       deletedAt: null
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: take + 1
+    take: take + 1,
+    include: {
+      sender: {
+        select: { id: true, profile: { select: { handle: true, displayName: true, avatarUrl: true } } }
+      }
+    }
   };
 
   if (cursor) {

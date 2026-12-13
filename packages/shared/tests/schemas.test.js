@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addGroupMembersSchema,
   createEmotionActivitySchema,
+  createGroupSchema,
   createInviteSchema,
   createPostSchema,
   dailyCheckinSchema,
@@ -113,5 +115,15 @@ describe('@feeltok/shared schemas', () => {
     });
     expect(ok.relationshipRole).toBe('Mother');
     expect(() => updateProfileSchema.parse({ story: 'x'.repeat(501) })).toThrow();
+  });
+
+  it('validates group creation and member addition schemas', () => {
+    const grp = createGroupSchema.parse({
+      name: 'Family Gratitude Circle',
+      memberIds: ['u2', 'u3']
+    });
+    expect(grp.name).toBe('Family Gratitude Circle');
+    expect(() => createGroupSchema.parse({ name: '', memberIds: [] })).toThrow();
+    expect(addGroupMembersSchema.parse({ memberIds: ['u4'] }).memberIds).toHaveLength(1);
   });
 });

@@ -7,8 +7,8 @@ import { useMobileAuthStore } from '../store/authStore.js';
 import { GradientBackground } from '../components/GradientBackground.js';
 import { styles } from '../theme/styles.js';
 
-export function ChatScreen({ route }) {
-  const { conversationId } = route.params;
+export function ChatScreen({ route, navigation }) {
+  const { conversationId, isGroup = false } = route.params;
   const user = useMobileAuthStore((s) => s.user);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
@@ -72,14 +72,37 @@ export function ChatScreen({ route }) {
 
   return (
     <GradientBackground>
+      {isGroup ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 14, paddingTop: 8 }}>
+          <TouchableOpacity
+            style={styles.chip}
+            onPress={async () => {
+              await mobileApi.leaveGroup(conversationId);
+              navigation.goBack();
+            }}
+          >
+            <Text style={styles.bodyText}>Leave Group</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       <FlatList
         data={messages}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.container}
         renderItem={({ item }) => {
+          if (item.type === 'system') {
+            return (
+              <View style={{ alignItems: 'center', marginVertical: 4 }}>
+                <Text style={styles.mutedText}>{item.body}</Text>
+              </View>
+            );
+          }
           const mine = item.senderId === user?.id;
           return (
             <View style={{ alignItems: mine ? 'flex-end' : 'flex-start' }}>
+              {isGroup && !mine && item.sender?.handle ? (
+                <Text style={[styles.mutedText, { fontSize: 11 }]}>@{item.sender.handle}</Text>
+              ) : null}
               <View
                 style={[
                   styles.glassCard,
