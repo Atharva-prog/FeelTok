@@ -9,5 +9,6 @@ build/
 coverage/
 uploads/
 server/prisma/dev.db*
+server/prisma/pglite-dev/
 playwright-report/
 test-results/
