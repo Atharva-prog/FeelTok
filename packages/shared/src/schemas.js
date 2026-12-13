@@ -33,7 +33,8 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .min(1, 'Display name is required')
-    .max(LIMITS.MAX_DISPLAY_NAME_LENGTH)
+    .max(LIMITS.MAX_DISPLAY_NAME_LENGTH),
+  inviteCode: z.string().trim().max(64).optional().default('')
 });
 
 export const loginSchema = z.object({
@@ -152,4 +153,9 @@ export const dailyCheckinSchema = z.object({
     .optional(),
   emotion: hiSixEnum,
   note: z.string().trim().max(300, 'Note must be at most 300 characters').optional().default('')
+});
+
+export const createInviteSchema = z.object({
+  email: z.string().trim().email('Valid email required').toLowerCase().optional().or(z.literal('')),
+  phone: z.string().trim().max(30).optional().or(z.literal(''))
 });

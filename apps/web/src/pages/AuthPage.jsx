@@ -1,18 +1,29 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 
 export function AuthPage({ mode = 'login' }) {
   const isSignup = mode === 'signup';
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [handle, setHandle] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [inviteCode, setInviteCode] = useState(() => searchParams.get('invite') || '');
+  const [inviteConfig, setInviteConfig] = useState({ inviteOnly: false, canBootstrapAdmin: false });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isSignup) return;
+    api
+      .getInviteConfig()
+      .then((res) => setInviteConfig(res))
+      .catch(() => {});
+  }, [isSignup]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +31,7 @@ export function AuthPage({ mode = 'login' }) {
     setBusy(true);
     try {
       const res = isSignup
-        ? await api.register({ email, password, handle, displayName })
+        ? await api.register({ email, password, handle, displayName, inviteCode })
         : await api.login({ email, password });
 
       useAuthStore.getState().setAuth({
@@ -97,6 +108,20 @@ export function AuthPage({ mode = 'login' }) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 required
+              />
+              <input
+                className="input-field"
+                type="text"
+                placeholder={
+                  inviteConfig.canBootstrapAdmin
+                    ? 'First user bootstraps Admin (invite optional)'
+                    : inviteConfig.inviteOnly
+                      ? 'Invite code (required, e.g. FEELTOK-WELCOME-1)'
+                      : 'Invite code (optional)'
+                }
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                required={inviteConfig.inviteOnly && !inviteConfig.canBootstrapAdmin}
               />
             </>
           )}

@@ -34,7 +34,8 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
   GOOGLE_CALLBACK_URL: z.string().optional().default('http://localhost:4000/api/auth/google/callback'),
   CLOUDINARY_URL: z.string().optional().default(''),
-  REDIS_URL: z.string().optional().default('')
+  REDIS_URL: z.string().optional().default(''),
+  INVITE_ONLY: z.string().optional()
 });
 
 export function loadEnv(overrides = {}) {
@@ -53,4 +54,12 @@ export function getAllowedOrigins() {
   return env.CLIENT_ORIGIN.split(',')
     .map((o) => o.trim())
     .filter(Boolean);
+}
+
+export function isInviteOnly() {
+  const raw = process.env.INVITE_ONLY;
+  if (raw !== undefined) {
+    return raw === 'true' || raw === '1';
+  }
+  return process.env.NODE_ENV !== 'test';
 }

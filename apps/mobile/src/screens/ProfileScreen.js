@@ -11,11 +11,21 @@ export function ProfileScreen({ route, navigation }) {
   const me = useMobileAuthStore((s) => s.user);
   const handle = route?.params?.handle || me?.profile?.handle;
   const [profile, setProfile] = useState(null);
+  const [inviteCode, setInviteCode] = useState('');
 
   useEffect(() => {
     if (!handle) return;
     mobileApi.getProfile(handle).then(setProfile).catch(() => {});
   }, [handle]);
+
+  const handleCreateInvite = async () => {
+    try {
+      const res = await mobileApi.createInvite({});
+      setInviteCode(res.invite?.code || '');
+    } catch {
+      // Ignore error
+    }
+  };
 
   const handleToggleFollow = async () => {
     if (!profile) return;
@@ -65,9 +75,17 @@ export function ProfileScreen({ route, navigation }) {
             </Text>
 
             {profile.isOwnProfile ? (
-              <TouchableOpacity onPress={handleLogout} style={[styles.chip, { alignSelf: 'flex-start' }]}>
-                <Text style={styles.bodyText}>Sign Out</Text>
-              </TouchableOpacity>
+              <View style={{ gap: 8 }}>
+                <TouchableOpacity onPress={handleCreateInvite} style={[styles.chip, { alignSelf: 'flex-start' }]}>
+                  <Text style={styles.bodyText}>Invite a Friend</Text>
+                </TouchableOpacity>
+                {inviteCode ? (
+                  <Text style={{ color: THEME_TOKENS.accent.gold }}>Invite Code: {inviteCode}</Text>
+                ) : null}
+                <TouchableOpacity onPress={handleLogout} style={[styles.chip, { alignSelf: 'flex-start' }]}>
+                  <Text style={styles.bodyText}>Sign Out</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity onPress={handleToggleFollow}>

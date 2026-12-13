@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createEmotionActivitySchema,
+  createInviteSchema,
   createPostSchema,
   dailyCheckinSchema,
   HI_SIX,
@@ -95,5 +96,11 @@ describe('@feeltok/shared schemas', () => {
     expect(() =>
       dailyCheckinSchema.parse({ date: '13-12-2026', emotion: 'mindfulness' })
     ).toThrow();
+  });
+
+  it('validates invite creation email and phone fields', () => {
+    const ok = createInviteSchema.parse({ email: 'Friend@Example.com', phone: '+15551234' });
+    expect(ok.email).toBe('friend@example.com');
+    expect(() => createInviteSchema.parse({ email: 'not-an-email' })).toThrow();
   });
 });

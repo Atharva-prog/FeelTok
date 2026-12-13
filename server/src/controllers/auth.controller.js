@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../config/db.js';
-import { env, getAllowedOrigins } from '../config/env.js';
+import { env, getAllowedOrigins, isInviteOnly } from '../config/env.js';
+import { createNotification } from '../services/notification.service.js';
 import { hashPassword, verifyPassword } from '../services/password.service.js';
 import {
   issueTokenPair,
@@ -43,7 +44,7 @@ function formatUserResponse(user) {
 
 export async function register(req, res, next) {
   try {
-    const { email, password, handle, displayName } = req.body;
+    const { email, password, handle, displayName, inviteCode } = req.body;
 
     const existingEmail = await prisma.user.findUnique({ where: { email } });
     if (existingEmail) {
@@ -55,13 +56,39 @@ export async function register(req, res, next) {
       return next(createHttpError(409, 'Handle is already taken', 'HANDLE_TAKEN'));
     }
 
+    const inviteOnly = isInviteOnly();
+    const userCount = await prisma.user.count();
+    const normalizedCode = (inviteCode || '').trim().toUpperCase();
+    let matchedInvite = null;
+    let role = 'user';
+
+    if (inviteOnly && userCount === 0 && !normalizedCode) {
+      // Allow first user to bootstrap as initial admin
+      role = 'admin';
+    } else if (inviteOnly || normalizedCode) {
+      if (!normalizedCode) {
+        return next(createHttpError(403, 'A valid invite code is required to register', 'INVITE_REQUIRED'));
+      }
+      matchedInvite = await prisma.invite.findUnique({ where: { code: normalizedCode } });
+      if (
+        !matchedInvite ||
+        matchedInvite.status !== 'pending' ||
+        matchedInvite.expiresAt <= new Date()
+      ) {
+        return next(createHttpError(400, 'Invite code is invalid or expired', 'INVALID_INVITE'));
+      }
+      if (matchedInvite.email && matchedInvite.email.toLowerCase() !== email) {
+        return next(createHttpError(403, 'Invite code was issued for a different email', 'INVITE_EMAIL_MISMATCH'));
+      }
+    }
+
     const passwordHash = await hashPassword(password);
 
     const user = await prisma.user.create({
       data: {
         email,
         passwordHash,
-        role: 'user',
+        role,
         profile: {
           create: {
             handle,
@@ -75,6 +102,32 @@ export async function register(req, res, next) {
         interests: true
       }
     });
+
+    if (matchedInvite) {
+      await prisma.invite.update({
+        where: { id: matchedInvite.id },
+        data: {
+          status: 'accepted',
+          acceptedById: user.id,
+          acceptedAt: new Date()
+        }
+      });
+      await createNotification({
+        userId: matchedInvite.inviterId,
+        type: 'invite_accepted',
+        actorId: user.id
+      });
+    }
+
+    if (role === 'admin' && inviteOnly && userCount === 0) {
+      await prisma.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: 'SYSTEM_BOOTSTRAP_ADMIN',
+          meta: { email }
+        }
+      });
+    }
 
     const tokens = await issueTokenPair(user);
     setRefreshCookie(res, tokens.refreshToken);

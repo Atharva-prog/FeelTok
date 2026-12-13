@@ -37,6 +37,8 @@ model User {
   feelsSent           EmotionActivity[]    @relation("EmotionSender")
   feelsReceived       EmotionActivity[]    @relation("EmotionRecipient")
   dailyCheckins       DailyCheckin[]
+  invitesSent         Invite[]             @relation("InviteSender")
+  invitesAccepted     Invite[]             @relation("InviteAcceptor")
 
   @@map("users")
 }
@@ -283,4 +285,23 @@ model DailyCheckin {
   @@unique([userId, date])
   @@index([userId, date])
   @@map("daily_checkins")
+}
+
+model Invite {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  inviterId    String    @map("inviter_id")
+  email        String?
+  phone        String?
+  status       String    @default("pending")
+  expiresAt    DateTime  @map("expires_at")
+  acceptedById String?   @map("accepted_by_id")
+  acceptedAt   DateTime? @map("accepted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  inviter    User  @relation("InviteSender", fields: [inviterId], references: [id], onDelete: Cascade)
+  acceptedBy User? @relation("InviteAcceptor", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@index([inviterId, createdAt])
+  @@map("invites")
 }

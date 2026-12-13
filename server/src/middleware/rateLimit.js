@@ -25,3 +25,15 @@ export const apiRateLimiter = rateLimit({
     message: 'Too many requests. Please slow down.'
   }
 });
+
+export const inviteRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => env.NODE_ENV === 'test' && req.headers['x-test-ratelimit'] !== 'true',
+  message: {
+    error: 'RATE_LIMITED',
+    message: 'Too many invite requests. Please wait a minute.'
+  }
+});
