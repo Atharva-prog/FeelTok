@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { THEME_TOKENS } from '@feeltok/shared/constants';
+import { HI_SIX_MAP, THEME_TOKENS } from '@feeltok/shared/constants';
 import { disconnectMobileSocket, mobileApi } from '../api/client.js';
 import { useMobileAuthStore } from '../store/authStore.js';
 import { GradientBackground } from '../components/GradientBackground.js';
@@ -67,8 +67,17 @@ export function ProfileScreen({ route, navigation }) {
             <Text style={styles.title}>{profile.displayName}</Text>
             <Text style={styles.mutedText}>
               @{profile.handle} · Current Vibe: {profile.currentVibe}
+              {profile.relationshipRole ? ` · ${profile.relationshipRole}` : ''}
+              {profile.heroEmotion && HI_SIX_MAP[profile.heroEmotion]
+                ? ` · ${HI_SIX_MAP[profile.heroEmotion].emoji} ${HI_SIX_MAP[profile.heroEmotion].label}`
+                : ''}
             </Text>
             {profile.bio ? <Text style={styles.bodyText}>{profile.bio}</Text> : null}
+            {profile.story ? (
+              <Text style={[styles.bodyText, { fontStyle: 'italic' }]}>
+                My Story: &quot;{profile.story}&quot;
+              </Text>
+            ) : null}
             <Text style={styles.mutedText}>
               {profile.counts.posts} Posts · {profile.counts.followers} Followers ·{' '}
               {profile.counts.following} Following

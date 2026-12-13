@@ -44,12 +44,15 @@ model User {
 }
 
 model Profile {
-  userId      String  @id @map("user_id")
-  handle      String  @unique
-  displayName String  @map("display_name")
-  bio         String  @default("")
-  avatarUrl   String  @default("") @map("avatar_url")
-  currentVibe String  @default("calm") @map("current_vibe")
+  userId           String  @id @map("user_id")
+  handle           String  @unique
+  displayName      String  @map("display_name")
+  bio              String  @default("")
+  avatarUrl        String  @default("") @map("avatar_url")
+  currentVibe      String  @default("calm") @map("current_vibe")
+  story            String  @default("")
+  relationshipRole String  @default("") @map("relationship_role")
+  heroEmotion      String? @map("hero_emotion")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

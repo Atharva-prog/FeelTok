@@ -58,5 +58,19 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: `InvitesPage` SSR render check.
 - **Decisions:** Defaulted `INVITE_ONLY` to `true` in `.env.example`/non-test environments and `false` in `NODE_ENV=test` unless explicitly toggled so all 18 baseline tests continue passing while `INVITE_ONLY=true` is thoroughly tested.
 
+---
+
+## FT-HS-05: Story-Based Profiles & Creative Registration
+- **What was done:**
+  - Extended `Profile` in `schema.prisma` and `setupTestDb.js` with `story`, `relationshipRole`, and `heroEmotion`.
+  - Added `RELATIONSHIP_ROLES` and `MAX_STORY_LENGTH` (500) to `@feeltok/shared`, updated `updateProfileSchema`, and added `stripHtml` sanitization in `users.controller.js`.
+  - Upgraded `OnboardingPage.jsx` into a 3-step creative story wizard (Relationship Role + Hero Hi Six Emotion → My Story + Current Vibe → 3+ Feed Vibes) and updated `OnboardingScreen.js`, `ProfilePage.jsx`, `ProfileScreen.js`, and `seed.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `updateProfileSchema` story/role/heroEmotion validation.
+  - `server/tests/auth_social.test.js`: `PATCH /api/users/me` story XSS sanitization & role/heroEmotion persistence.
+  - `apps/web/tests/components.test.jsx`: `OnboardingPage` wizard SSR render check.
+- **Decisions:** Kept the mandatory 3+ vibes interest step as Step 3 of the creative wizard so existing onboarding redirects and constraints remain intact.
+
+
 
 
