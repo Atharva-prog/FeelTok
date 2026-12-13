@@ -1,9 +1,17 @@
 import { Router } from 'express';
 import { prisma } from '../config/db.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { getBlockedUserIds } from '../middleware/blockCheck.js';
 import { validate } from '../middleware/validate.js';
-import { notificationsReadSchema } from '../validators/index.js';
+import {
+  getOrCreatePreferences,
+  runDailyCheckinReminders
+} from '../services/notification.service.js';
+import {
+  notificationsReadSchema,
+  registerDeviceTokenSchema,
+  updateNotificationPreferencesSchema
+} from '../validators/index.js';
 
 const router = Router();
 
@@ -50,6 +58,84 @@ router.post('/read', requireAuth, validate(notificationsReadSchema), async (req,
     });
 
     return res.json({ ok: true });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/devices', requireAuth, validate(registerDeviceTokenSchema), async (req, res, next) => {
+  try {
+    const device = await prisma.deviceToken.upsert({
+      where: { token: req.body.token },
+      create: {
+        userId: req.user.id,
+        token: req.body.token,
+        platform: req.body.platform,
+        enabled: true
+      },
+      update: {
+        userId: req.user.id,
+        platform: req.body.platform,
+        enabled: true
+      }
+    });
+    return res.status(201).json({ device });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/devices', requireAuth, async (req, res, next) => {
+  try {
+    const token = req.body?.token;
+    if (token) {
+      await prisma.deviceToken.updateMany({
+        where: { userId: req.user.id, token: String(token) },
+        data: { enabled: false }
+      });
+    } else {
+      await prisma.deviceToken.updateMany({
+        where: { userId: req.user.id },
+        data: { enabled: false }
+      });
+    }
+    return res.json({ ok: true });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/preferences', requireAuth, async (req, res, next) => {
+  try {
+    const preferences = await getOrCreatePreferences(req.user.id);
+    return res.json({ preferences });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch(
+  '/preferences',
+  requireAuth,
+  validate(updateNotificationPreferencesSchema),
+  async (req, res, next) => {
+    try {
+      await getOrCreatePreferences(req.user.id);
+      const preferences = await prisma.notificationPreference.update({
+        where: { userId: req.user.id },
+        data: req.body
+      });
+      return res.json({ preferences });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.post('/reminders/run', requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const result = await runDailyCheckinReminders();
+    return res.json(result);
   } catch (err) {
     return next(err);
   }

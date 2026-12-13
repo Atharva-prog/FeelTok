@@ -180,6 +180,27 @@ CREATE TABLE IF NOT EXISTS "invites" (
   "accepted_at" TIMESTAMP(3),
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS "device_tokens" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "token" TEXT NOT NULL UNIQUE,
+  "platform" TEXT NOT NULL DEFAULT 'android',
+  "enabled" BOOLEAN NOT NULL DEFAULT true,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "notification_preferences" (
+  "user_id" TEXT NOT NULL PRIMARY KEY REFERENCES "users"("id") ON DELETE CASCADE,
+  "feels_enabled" BOOLEAN NOT NULL DEFAULT true,
+  "messages_enabled" BOOLEAN NOT NULL DEFAULT true,
+  "invites_enabled" BOOLEAN NOT NULL DEFAULT true,
+  "daily_reminder_enabled" BOOLEAN NOT NULL DEFAULT true,
+  "reminder_hour" INTEGER NOT NULL DEFAULT 20,
+  "push_opt_out" BOOLEAN NOT NULL DEFAULT false,
+  "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `;
 
 export async function startTestDatabase() {
@@ -210,7 +231,7 @@ export async function startTestDatabase() {
     async reset() {
       await db.exec(`
         TRUNCATE TABLE
-          "invites", "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
+          "notification_preferences", "device_tokens", "invites", "daily_checkins", "emotion_activities", "audit_logs", "reports", "notifications", "messages",
           "conversation_members", "conversations", "blocks", "follows",
           "comments", "reactions", "posts", "refresh_tokens",
           "user_interests", "profiles", "users"
