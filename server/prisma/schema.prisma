@@ -36,6 +36,7 @@ model User {
   auditLogs           AuditLog[]
   feelsSent           EmotionActivity[]    @relation("EmotionSender")
   feelsReceived       EmotionActivity[]    @relation("EmotionRecipient")
+  dailyCheckins       DailyCheckin[]
 
   @@map("users")
 }
@@ -266,4 +267,20 @@ model EmotionActivity {
   @@index([recipientId, createdAt])
   @@index([conversationId, createdAt])
   @@map("emotion_activities")
+}
+
+model DailyCheckin {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  date      String
+  emotion   String
+  note      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("daily_checkins")
 }

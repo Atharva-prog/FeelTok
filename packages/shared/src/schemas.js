@@ -144,3 +144,12 @@ export const createEmotionActivitySchema = z.object({
   conversationId: z.string().min(1).optional().nullable(),
   message: z.string().trim().max(500, 'Message must be at most 500 characters').optional().default('')
 });
+
+export const dailyCheckinSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
+    .optional(),
+  emotion: hiSixEnum,
+  note: z.string().trim().max(300, 'Note must be at most 300 characters').optional().default('')
+});

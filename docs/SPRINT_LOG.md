@@ -30,3 +30,18 @@ This log records each implemented vertical slice, tests added, and engineering d
   - `apps/web/tests/components.test.jsx`: SSR React tests for `PostCard` (Vibe + Hi Six) and `EmotionsPage`.
 - **Decisions:** Used lightweight CSS/flex bar charts matching FeelTok's purple/gold theme instead of adding heavy external charting libraries.
 
+---
+
+## FT-HS-03: Emotions Block & Happiness Calendar
+- **What was done:**
+  - Added `DailyCheckin` Prisma model (`userId`, `date`, `emotion`, `note`, unique `(userId, date)`) in `schema.prisma` and `setupTestDb.js`.
+  - Added `dailyCheckinSchema` and API methods (`getEmotionsBlock`, `getCalendar`, `saveDailyCheckin`) in `@feeltok/shared`.
+  - Implemented `getEmotionsBlockForUser` (daily/weekly given & received counts + streak) and `getHappinessCalendar` (monthly grid with dominant Hi Six emotion/color & per-day activities) plus `server/src/routes/calendar.routes.js` (`/api/calendar`, `/api/calendar/checkin`) and `GET /api/emotions/block`.
+  - Built `apps/web/src/pages/CalendarPage.jsx` (`/calendar` route in `App.jsx` & `Layout.jsx`), extended `apps/mobile/src/screens/EmotionsScreen.js`, and seeded sample check-ins in `seed.js`.
+- **Tests added:**
+  - `packages/shared/tests/schemas.test.js`: `dailyCheckinSchema` validation.
+  - `server/tests/calendar.test.js`: check-in upsert, XSS note stripping, Emotions Block streak, and Happiness Calendar dominant color & activities.
+  - `apps/web/tests/components.test.jsx`: `CalendarPage` SSR render check.
+- **Decisions:** Stored `DailyCheckin.date` as `YYYY-MM-DD` strings so day lookup and unique constraints stay deterministic across timezones.
+
+

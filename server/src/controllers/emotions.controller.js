@@ -1,7 +1,7 @@
 import { prisma } from '../config/db.js';
 import { getBlockedUserIds, isBlockedBetween } from '../middleware/blockCheck.js';
 import { assertMember, assertNotBlockedInConversation } from '../services/conversation.service.js';
-import { getEmotionsIndexForUser } from '../services/emotions.service.js';
+import { getEmotionsBlockForUser, getEmotionsIndexForUser } from '../services/emotions.service.js';
 import { createNotification } from '../services/notification.service.js';
 import { createHttpError, stripHtml } from '../utils/sanitize.js';
 
@@ -127,6 +127,16 @@ export async function getIndexByHandle(req, res, next) {
       },
       index
     });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getEmotionsBlock(req, res, next) {
+  try {
+    const period = req.query.period === 'daily' ? 'daily' : 'weekly';
+    const block = await getEmotionsBlockForUser(req.user.id, period);
+    return res.json({ block });
   } catch (err) {
     return next(err);
   }
