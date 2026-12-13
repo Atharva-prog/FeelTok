@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "FeelTok",
+    "slug": "feeltok",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "feeltok",
+    "platforms": ["ios", "android"],
+    "plugins": ["expo-secure-store"]
+  }
+}
