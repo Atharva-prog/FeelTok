@@ -34,7 +34,7 @@ function ProtectedRoute({ children, adminOnly = false }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-  if (adminOnly && user.role !== 'admin') {
+  if (adminOnly && user.role !== 'admin' && user.role !== 'super_admin') {
     return <Navigate to="/" replace />;
   }
   return children;

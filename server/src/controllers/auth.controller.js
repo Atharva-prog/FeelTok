@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../config/db.js';
 import { env, getAllowedOrigins, isInviteOnly } from '../config/env.js';
+import { assertAccountActive } from '../middleware/auth.js';
 import { createNotification } from '../services/notification.service.js';
 import { hashPassword, verifyPassword } from '../services/password.service.js';
 import {
@@ -156,6 +157,8 @@ export async function login(req, res, next) {
       return next(createHttpError(401, 'Invalid email or password', 'INVALID_CREDENTIALS'));
     }
 
+    await assertAccountActive(user.id);
+
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       const waitSeconds = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 1000);
       return next(
@@ -238,6 +241,7 @@ export async function refresh(req, res, next) {
     }
 
     const rotated = await rotateRefreshToken(rawToken);
+    await assertAccountActive(rotated.user.id);
     const fullUser = await prisma.user.findUnique({
       where: { id: rotated.user.id },
       include: { profile: true, interests: true }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addGroupMembersSchema,
+  adminUserStatusSchema,
   createEmotionActivitySchema,
   createGroupSchema,
   createInviteSchema,
@@ -154,5 +155,15 @@ describe('@feeltok/shared schemas', () => {
     });
     expect(story.emotion).toBe('thank_you');
     expect(() => createStorySchema.parse({ title: 'Hi', body: 'Short', emotion: 'love' })).toThrow();
+  });
+
+  it('validates admin user suspension and ban status payloads', () => {
+    const ok = adminUserStatusSchema.parse({
+      status: 'suspended',
+      reason: 'Policy review',
+      durationHours: 48
+    });
+    expect(ok.durationHours).toBe(48);
+    expect(() => adminUserStatusSchema.parse({ status: 'deleted' })).toThrow();
   });
 });

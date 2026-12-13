@@ -173,6 +173,15 @@ export function createFeelTokApi(http) {
     getAdminStats: () => http.get('/api/admin/stats').then((r) => r.data),
     getAdminReports: (params = {}) => http.get('/api/admin/reports', { params }).then((r) => r.data),
     updateAdminReport: (id, data) => http.patch(`/api/admin/reports/${encodeURIComponent(id)}`, data).then((r) => r.data),
+    getAdminUsers: (params = {}) => http.get('/api/admin/users', { params }).then((r) => r.data),
+    getAdminUserDetail: (id) => http.get(`/api/admin/users/${encodeURIComponent(id)}`).then((r) => r.data),
+    updateAdminUserStatus: (id, data) =>
+      http.patch(`/api/admin/users/${encodeURIComponent(id)}/status`, data).then((r) => r.data),
+    getAdminActivity: (params = {}) => http.get('/api/admin/activity', { params }).then((r) => r.data),
+    getAdminGroups: () => http.get('/api/admin/groups').then((r) => r.data),
+    deleteAdminGroup: (id) => http.delete(`/api/admin/groups/${encodeURIComponent(id)}`).then((r) => r.data),
+    getAdminPosts: () => http.get('/api/admin/posts').then((r) => r.data),
+    deleteAdminPost: (id) => http.delete(`/api/admin/posts/${encodeURIComponent(id)}`).then((r) => r.data),
 
     // Hi Six Emotions & Index
     sendFeel: (data) => http.post('/api/emotions/activities', data).then((r) => r.data),

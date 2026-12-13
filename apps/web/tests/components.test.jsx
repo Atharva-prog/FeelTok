@@ -9,6 +9,7 @@ import { OnboardingPage } from '../src/pages/OnboardingPage.jsx';
 import { ChatWindow } from '../src/components/ChatWindow.jsx';
 import { NotificationsPage } from '../src/pages/NotificationsPage.jsx';
 import { StoriesPage } from '../src/pages/StoriesPage.jsx';
+import { AdminPage } from '../src/pages/AdminPage.jsx';
 import { PostCard } from '../src/components/PostCard.jsx';
 
 describe('@feeltok/web Hi Six UI components', () => {
@@ -133,5 +134,16 @@ describe('@feeltok/web Hi Six UI components', () => {
     );
     expect(html).toContain('Curated Hi Six Stories');
     expect(html).toContain('All Stories');
+  });
+
+  it('renders Super Admin Control Panel tabs on AdminPage', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <AdminPage />
+      </MemoryRouter>
+    );
+    expect(html).toContain('Super Admin Control Panel');
+    expect(html).toContain('Overview &amp; Charts');
+    expect(html).toContain('Activity Monitor');
   });
 });

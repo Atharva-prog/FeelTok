@@ -132,7 +132,7 @@ export function Layout() {
             <span className="nav-label">Safety</span>
           </NavLink>
 
-          {user?.role === 'admin' && (
+          {(user?.role === 'admin' || user?.role === 'super_admin') && (
             <NavLink
               to="/admin"
               className={({ isActive }) => `nav-item touch-target ${isActive ? 'active' : ''}`}
