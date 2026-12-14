@@ -3,13 +3,11 @@ import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
   commentSchema,
-  createPostSchema,
   reactionSchema,
   updatePostSchema
 } from '../validators/index.js';
 import {
   addComment,
-  createPost,
   deletePost,
   getPost,
   removeReaction,
@@ -19,7 +17,6 @@ import {
 
 const router = Router();
 
-router.post('/', requireAuth, validate(createPostSchema), createPost);
 router.get('/:id', optionalAuth, getPost);
 router.patch('/:id', requireAuth, validate(updatePostSchema), updatePost);
 router.delete('/:id', requireAuth, deletePost);

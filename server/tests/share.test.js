@@ -19,61 +19,38 @@ afterAll(async () => {
   await testDb.close();
 });
 
-async function createUser(email, handle, role = 'user') {
+async function createUser(email, handle) {
   const res = await request(app).post('/api/auth/register').send({
     email,
     password: 'StrongPass123!',
     handle,
     displayName: handle
   });
-  if (role !== 'user') {
-    await testDb.prisma.user.update({
-      where: { id: res.body.user.id },
-      data: { role }
-    });
-    const login = await request(app).post('/api/auth/login').send({
-      email,
-      password: 'StrongPass123!'
-    });
-    return login.body;
-  }
   return res.body;
 }
 
 describe('Platforms to Spread Smiles (/api/share)', () => {
-  it('serves shareable cards for public posts and published stories while hiding private/draft items', async () => {
+  it('serves shareable Feel cards to participants and hides private Feels from outsiders', async () => {
     const alice = await createUser('sh_a@feeltok.test', 'sh_alice');
-    const admin = await createUser('sh_adm@feeltok.test', 'sh_admin', 'admin');
+    const bob = await createUser('sh_b@feeltok.test', 'sh_bob');
+    const eve = await createUser('sh_e@feeltok.test', 'sh_eve');
 
-    const pubPost = await request(app)
-      .post('/api/posts')
+    const feelRes = await request(app)
+      .post('/api/emotions/activities')
       .set('Authorization', `Bearer ${alice.accessToken}`)
-      .send({ caption: 'Spreading gratitude today!', vibe: 'happy', emotion: 'gratitude', visibility: 'public' });
+      .send({ emotion: 'gratitude', recipientId: bob.user.id, message: 'Thank you!' });
+    expect(feelRes.status).toBe(201);
+    const feelId = feelRes.body.activity.id;
 
-    const privPost = await request(app)
-      .post('/api/posts')
-      .set('Authorization', `Bearer ${alice.accessToken}`)
-      .send({ caption: 'Private reflection', vibe: 'calm', visibility: 'private' });
+    const bobCard = await request(app)
+      .get(`/api/share/feel/${feelId}`)
+      .set('Authorization', `Bearer ${bob.accessToken}`);
+    expect(bobCard.status).toBe(200);
+    expect(bobCard.body.card.emotion).toBe('gratitude');
 
-    const storyRes = await request(app)
-      .post('/api/stories')
-      .set('Authorization', `Bearer ${admin.accessToken}`)
-      .send({
-        title: 'Smile Forward',
-        body: 'One kind word can brighten someone’s entire week.',
-        emotion: 'appreciation',
-        status: 'published'
-      });
-
-    const pubCard = await request(app).get(`/api/share/post/${pubPost.body.post.id}`);
-    expect(pubCard.status).toBe(200);
-    expect(pubCard.body.card.emotion).toBe('gratitude');
-
-    const privCard = await request(app).get(`/api/share/post/${privPost.body.post.id}`);
-    expect(privCard.status).toBe(404);
-
-    const storyCard = await request(app).get(`/api/share/story/${storyRes.body.story.id}`);
-    expect(storyCard.status).toBe(200);
-    expect(storyCard.body.card.title).toBe('Smile Forward');
+    const eveCard = await request(app)
+      .get(`/api/share/feel/${feelId}`)
+      .set('Authorization', `Bearer ${eve.accessToken}`);
+    expect(eveCard.status).toBe(404);
   });
 });

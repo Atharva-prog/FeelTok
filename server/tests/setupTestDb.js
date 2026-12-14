@@ -221,6 +221,7 @@ CREATE TABLE IF NOT EXISTS "stories" (
 
 export async function startTestDatabase() {
   process.env.NODE_ENV = 'test';
+  process.env.INVITE_ONLY = 'false';
   const db = new PGlite();
   await db.exec(SCHEMA_SQL);
 

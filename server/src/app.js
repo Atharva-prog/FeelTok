@@ -23,7 +23,6 @@ import adminRoutes from './routes/admin.routes.js';
 import emotionsRoutes from './routes/emotions.routes.js';
 import calendarRoutes from './routes/calendar.routes.js';
 import invitesRoutes from './routes/invites.routes.js';
-import storiesRoutes from './routes/stories.routes.js';
 import shareRoutes from './routes/share.routes.js';
 
 export function createApp() {
@@ -84,7 +83,6 @@ export function createApp() {
   app.use('/api/emotions', emotionsRoutes);
   app.use('/api/calendar', calendarRoutes);
   app.use('/api/invites', invitesRoutes);
-  app.use('/api/stories', storiesRoutes);
   app.use('/api/share', shareRoutes);
 
   app.use(notFoundHandler);

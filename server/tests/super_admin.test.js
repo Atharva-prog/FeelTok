@@ -136,10 +136,14 @@ describe('Super Admin Panel, User Suspension/Ban & Activity Monitoring', () => {
     const u1 = await createUser('u1@feeltok.test', 'u1_act');
     const u2 = await createUser('u2@feeltok.test', 'u2_act');
 
-    const postRes = await request(app)
-      .post('/api/posts')
-      .set('Authorization', `Bearer ${u1.accessToken}`)
-      .send({ caption: 'Testing admin post removal', vibe: 'calm', emotion: 'love' });
+    const seededPost = await testDb.prisma.post.create({
+      data: {
+        authorId: u1.user.id,
+        caption: 'Testing admin post removal',
+        vibe: 'calm',
+        emotion: 'love'
+      }
+    });
 
     const grpRes = await request(app)
       .post('/api/conversations/groups')
@@ -160,7 +164,7 @@ describe('Super Admin Panel, User Suspension/Ban & Activity Monitoring', () => {
     expect(actRes.body.items.length).toBeGreaterThanOrEqual(3);
 
     const delPost = await request(app)
-      .delete(`/api/admin/posts/${postRes.body.post.id}`)
+      .delete(`/api/admin/posts/${seededPost.id}`)
       .set('Authorization', `Bearer ${admin.accessToken}`);
     expect(delPost.status).toBe(200);
 

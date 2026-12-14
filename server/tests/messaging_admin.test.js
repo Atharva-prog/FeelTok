@@ -194,16 +194,20 @@ describe('Real-Time Encrypted Messaging & Admin Panel', () => {
       .set('Authorization', `Bearer ${user.accessToken}`);
     expect(forbidden.status).toBe(403);
 
-    // Create post and report it
-    const postRes = await request(app)
-      .post('/api/posts')
-      .set('Authorization', `Bearer ${user.accessToken}`)
-      .send({ caption: 'Bad post', vibe: 'hype', visibility: 'public' });
+    // Seed post and report it
+    const seededPost = await testDb.prisma.post.create({
+      data: {
+        authorId: user.user.id,
+        caption: 'Bad post',
+        vibe: 'hype',
+        visibility: 'public'
+      }
+    });
 
     const repRes = await request(app)
       .post('/api/reports')
       .set('Authorization', `Bearer ${admin.accessToken}`)
-      .send({ targetType: 'post', targetId: postRes.body.post.id, reason: 'Spam' });
+      .send({ targetType: 'post', targetId: seededPost.id, reason: 'Spam' });
 
     // Admin removes reported post
     const modRes = await request(app)
@@ -213,7 +217,7 @@ describe('Real-Time Encrypted Messaging & Admin Panel', () => {
     expect(modRes.status).toBe(200);
     expect(modRes.body.report.status).toBe('removed');
 
-    const deletedPost = await testDb.prisma.post.findUnique({ where: { id: postRes.body.post.id } });
+    const deletedPost = await testDb.prisma.post.findUnique({ where: { id: seededPost.id } });
     expect(deletedPost.deletedAt).toBeTruthy();
 
     const stats = await request(app)
