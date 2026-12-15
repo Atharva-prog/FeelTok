@@ -14,9 +14,23 @@ export function getPrisma() {
 }
 
 export async function initDatabase() {
-  if (process.env.USE_PGLITE !== 'true') {
-    await getPrisma().$connect();
-    return prismaInstance;
+  const forcePglite = process.env.USE_PGLITE === 'true';
+  const allowFallback = process.env.USE_PGLITE !== 'false' && process.env.NODE_ENV !== 'test';
+
+  if (!forcePglite) {
+    try {
+      await getPrisma().$connect();
+      return prismaInstance;
+    } catch (err) {
+      if (!allowFallback) throw err;
+      console.warn(
+        `[FeelTok] PostgreSQL not reachable (${err.message.split('\n')[0]}). Falling back to in-process PGlite with demo seed data.`
+      );
+      if (prismaInstance) {
+        await prismaInstance.$disconnect().catch(() => {});
+        prismaInstance = null;
+      }
+    }
   }
 
   if (prismaInstance) return prismaInstance;

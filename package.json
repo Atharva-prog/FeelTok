@@ -10,6 +10,7 @@
     "apps/mobile"
   ],
   "scripts": {
+    "postinstall": "prisma generate --schema=server/prisma/schema.prisma",
     "dev:server": "npm run dev --workspace=server",
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:mobile": "npm run start --workspace=apps/mobile",

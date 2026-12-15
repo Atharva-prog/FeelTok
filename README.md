@@ -12,52 +12,40 @@ FeelTok is a full-stack mood-based social platform built as a JavaScript ES-modu
 - Node.js 20+ and npm 10+
 - Docker & Docker Compose (for local PostgreSQL 16 and Redis 7) — note that automated server tests run in-process via PGlite if Docker is not available.
 
-## Quick Start
+## Quick Start (Runs on Any Laptop — No Docker or `.env` Required)
 
-1. **Configure environment variables**:
-   ```bash
-   cp .env.example .env
-   ```
-   Update `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MESSAGE_ENC_KEY` (32-byte base64 key).
-
-2. **Install dependencies**:
+1. **Install dependencies** *(automatically generates the Prisma client via `postinstall`)*:
    ```bash
    npm install --legacy-peer-deps
    ```
 
-3. **Start PostgreSQL and Redis**:
+2. **Run backend and web** *(in two terminals)*:
    ```bash
-   docker compose up -d
+   npm run dev:server
+   npm run dev:web
    ```
+   > **Automatic Zero-Config Database:** If PostgreSQL is not running locally, the server automatically falls back to in-process **PGlite** and seeds the demo accounts below on startup, so `maya@feeltok.app` / `FeelTokDemo123!` works immediately on any machine without Docker, `.env`, or `zrok`.
 
-4. **Generate Prisma client, push schema, and seed demo data**:
-   ```bash
-   npx prisma generate --schema=server/prisma/schema.prisma
-   npm run db:push
-   npm run db:seed
-   ```
-   Demo accounts created by `seed.js` (password: `FeelTokDemo123!`):
+   Demo accounts (password: `FeelTokDemo123!`):
    - `maya@feeltok.app` (`@maya_glow`, user)
    - `leo@feeltok.app` (`@leo_pulse`, user)
    - `zara@feeltok.app` (`@zara_moon`, user)
    - `admin@feeltok.app` (`@feeltok_admin`, admin)
 
-5. **Run backend, web, and mobile**:
-   ```bash
-   npm run dev:server
-   npm run dev:web
-   npm run dev:mobile
-   ```
-
    Demo invite code seeded for `INVITE_ONLY=true`: `FEELTOK-WELCOME-1`.
 
    - **Local URLs:** Web UI at `http://localhost:5173` | Backend API at `http://localhost:4000`
    - **Access from other devices on the same Wi-Fi/LAN:** Vite is configured with `host: true`, so use the **Network** URL printed by `npm run dev:web` (e.g., `http://<your-ip>:5173`).
-   - **Access from anywhere (public tunnel while local servers are running):**
-     ```bash
-     npx localtunnel --port 5173
-     ```
-     *(or `cloudflared tunnel --url http://localhost:5173` — keep `npm run dev:server` and `npm run dev:web` running while the tunnel is active).*
+
+### Optional: Full PostgreSQL + Redis Setup (Docker)
+If you want persistent PostgreSQL 16 + Redis 7 instead of in-process PGlite:
+1. Copy `.env.example` to `.env` and set `USE_PGLITE=false`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `MESSAGE_ENC_KEY`.
+2. Start services and seed:
+   ```bash
+   docker compose up -d
+   npm run db:push
+   npm run db:seed
+   ```
 
 ## Hi Six & Platform Features
 - **Hi Six Emotions**: `love`, `gratitude`, `apology`, `appreciation`, `mindfulness`, `thank_you` alongside the 12 `VIBES`.
