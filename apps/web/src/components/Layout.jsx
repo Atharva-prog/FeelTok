@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  BookOpen,
   Calendar,
   Compass,
   HeartHandshake,
@@ -10,7 +9,6 @@ import {
   LogOut,
   Menu,
   MessageCircle,
-  Plus,
   Search,
   Shield,
   ShieldAlert,
@@ -69,18 +67,19 @@ export function Layout() {
     { to: '/', label: 'Home', icon: Home },
     { to: '/emotions', label: 'Feels', icon: HeartHandshake },
     { to: '/calendar', label: 'Calendar', icon: Calendar },
-    { to: '/stories', label: 'Stories', icon: BookOpen },
     { to: '/search', label: 'Search', icon: Search },
     { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadNotifications },
     { to: '/messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages },
-    { to: `/u/${user?.profile?.handle || 'me'}`, label: 'Profile', icon: User },
-    { to: '/create', label: 'Create', icon: Plus }
+    { to: `/u/${user?.profile?.handle || 'me'}`, label: 'Profile', icon: User }
   ];
 
-  const primaryMobile = [navItems[0], navItems[4], navItems[8], navItems[5], navItems[7]];
-  const extraMobile = [navItems[1], navItems[2], navItems[3], navItems[6],
-    { to: "/invites", label: "Invites", icon: UserPlus },
-    { to: "/settings/blocked", label: "Safety", icon: ShieldAlert }];
+  const primaryMobile = [navItems[0], navItems[1], navItems[3], navItems[4], navItems[6]];
+  const extraMobile = [
+    navItems[2],
+    navItems[5],
+    { to: '/invites', label: 'Invites', icon: UserPlus },
+    { to: '/settings/blocked', label: 'Safety', icon: ShieldAlert }
+  ];
   if (user?.role === "admin" || user?.role === "super_admin") extraMobile.push({ to: "/admin", label: "Admin", icon: Shield });
 
   return (

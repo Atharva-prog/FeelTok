@@ -68,8 +68,8 @@ export function FeedPage() {
               Following
             </button>
           </div>
-          <Link to="/create" className="btn-gold">
-            + Vibe Post
+          <Link to="/emotions" className="btn-gold">
+            + Send a Feel
           </Link>
         </div>
 
@@ -137,8 +137,8 @@ export function FeedPage() {
         <div className="glass-card" style={{ textAlign: 'center' }}>
           <h3 style={{ marginTop: 0, color: 'var(--gold)' }}>No vibes here yet</h3>
           <p className="muted">Try another mood filter, follow creators, or share the first vibe!</p>
-          <Link to="/create" className="btn-primary">
-            Create First Post
+          <Link to="/emotions" className="btn-primary">
+            Send a Feel
           </Link>
         </div>
       )}

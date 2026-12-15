@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { HI_SIX, HI_SIX_MAP } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
 
 export function AdminPage() {
@@ -8,7 +7,6 @@ export function AdminPage() {
   const [charts, setCharts] = useState(null);
   const [auditLogs, setAuditLogs] = useState([]);
   const [reports, setReports] = useState([]);
-  const [stories, setStories] = useState([]);
   const [users, setUsers] = useState([]);
   const [userQuery, setUserQuery] = useState('');
   const [userStatusFilter, setUserStatusFilter] = useState('');
@@ -21,19 +19,15 @@ export function AdminPage() {
   const [posts, setPosts] = useState([]);
   const [chats, setChats] = useState([]);
   const [chatDrafts, setChatDrafts] = useState({});
-  const [storyTitle, setStoryTitle] = useState('');
-  const [storyBody, setStoryBody] = useState('');
-  const [storyEmotion, setStoryEmotion] = useState('gratitude');
   const [error, setError] = useState('');
 
   const loadAdminData = useCallback(async () => {
     setError('');
     try {
-      const [statsRes, reportsRes, storiesRes, usersRes, actRes, groupsRes, postsRes, chatsRes] =
+      const [statsRes, reportsRes, usersRes, actRes, groupsRes, postsRes, chatsRes] =
         await Promise.all([
           api.getAdminStats(),
           api.getAdminReports(),
-          api.getAdminStories().catch(() => ({ items: [] })),
           api
             .getAdminUsers({ q: userQuery || undefined, status: userStatusFilter || undefined })
             .catch(() => ({ items: [] })),
@@ -51,7 +45,6 @@ export function AdminPage() {
       setCharts(statsRes.charts || null);
       setAuditLogs(statsRes.recentAuditLogs || []);
       setReports(reportsRes.items || []);
-      setStories(storiesRes.items || []);
       setUsers(usersRes.items || []);
       setActivity(actRes.items || []);
       setGroups(groupsRes.items || []);
@@ -87,29 +80,6 @@ export function AdminPage() {
     if (selectedUser?.user?.id === userId) {
       await handleInspectUser(userId);
     }
-  };
-
-  const handleCreateStory = async (e) => {
-    e.preventDefault();
-    if (!storyTitle.trim() || !storyBody.trim()) return;
-    await api.createStory({
-      title: storyTitle.trim(),
-      body: storyBody.trim(),
-      emotion: storyEmotion,
-      status: 'published'
-    });
-    setStoryTitle('');
-    setStoryBody('');
-    await loadAdminData();
-  };
-
-  const handleToggleStoryPublish = async (story) => {
-    if (story.status === 'published') {
-      await api.unpublishStory(story.id);
-    } else {
-      await api.publishStory(story.id);
-    }
-    await loadAdminData();
   };
 
   const handleRemoveGroup = async (groupId) => {
@@ -158,7 +128,7 @@ export function AdminPage() {
               ['chats', 'Chats & Messages'],
               ['users', 'Users'],
               ['activity', 'Activity Monitor'],
-              ['moderation', 'Moderation & Stories']
+              ['moderation', 'Moderation']
             ].map(([id, label]) => (
               <button
                 key={id}
@@ -558,71 +528,6 @@ export function AdminPage() {
                 </span>
                 <button type="button" className="btn-ghost" style={{ minHeight: 32 }} onClick={() => handleRemoveGroup(g.id)}>
                   Remove Group
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h3 style={{ margin: 0, color: 'var(--gold)' }}>Curated Hi Six Stories</h3>
-            <form onSubmit={handleCreateStory} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <input
-                className="input-field"
-                placeholder="Story title"
-                value={storyTitle}
-                onChange={(e) => setStoryTitle(e.target.value)}
-                required
-              />
-              <select
-                className="input-field"
-                value={storyEmotion}
-                onChange={(e) => setStoryEmotion(e.target.value)}
-              >
-                {HI_SIX.map((h) => (
-                  <option key={h.id} value={h.id} style={{ background: '#FFFFFF' }}>
-                    {h.emoji} {h.label}
-                  </option>
-                ))}
-              </select>
-              <textarea
-                className="input-field"
-                rows={2}
-                placeholder="Curated story body (min 10 chars)"
-                value={storyBody}
-                onChange={(e) => setStoryBody(e.target.value)}
-                required
-              />
-              <button type="submit" className="btn-gold">
-                Publish Curated Story
-              </button>
-            </form>
-            {stories.map((s) => (
-              <div
-                key={s.id}
-                style={{
-                  padding: 10,
-                  borderRadius: 12,
-                  border: '1px solid var(--card-border)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 8,
-                  flexWrap: 'wrap'
-                }}
-              >
-                <div>
-                  <strong>{s.title}</strong>{' '}
-                  <span className="muted">
-                    ({HI_SIX_MAP[s.emotion]?.label || s.emotion} · {s.status})
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  style={{ minHeight: 34 }}
-                  onClick={() => handleToggleStoryPublish(s)}
-                >
-                  {s.status === 'published' ? 'Unpublish' : 'Publish'}
                 </button>
               </div>
             ))}
