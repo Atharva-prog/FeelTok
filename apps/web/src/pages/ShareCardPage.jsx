@@ -46,17 +46,17 @@ export function ShareCardPage() {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2E1065"/>
-      <stop offset="55%" stop-color="#1A0B3A"/>
-      <stop offset="100%" stop-color="#0B0418"/>
+      <stop offset="0%" stop-color="#F5F7FA"/>
+      <stop offset="55%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E7F4EF"/>
     </linearGradient>
   </defs>
   <rect width="800" height="420" rx="28" fill="url(#bg)"/>
-  <rect x="28" y="28" width="744" height="364" rx="22" fill="rgba(124,58,237,0.18)" stroke="rgba(250,204,21,0.45)"/>
-  <text x="56" y="84" fill="#FACC15" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700">FeelTok — Spread Smiles</text>
-  <text x="56" y="132" fill="#F5F5F5" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="800">${escapeSvgText(card.title).slice(0, 48)}</text>
-  <text x="56" y="192" fill="#C4B5FD" font-family="Inter,Arial,sans-serif" font-size="20">${escapeSvgText(card.body).slice(0, 68)}</text>
-  <text x="56" y="346" fill="#FACC15" font-family="Inter,Arial,sans-serif" font-size="16">Feel the need. Knead the feel.</text>
+  <rect x="28" y="28" width="744" height="364" rx="22" fill="#FFFFFF" stroke="#B4D9CD"/>
+  <text x="56" y="84" fill="#087D60" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700">FeelTok — Spread Smiles</text>
+  <text x="56" y="132" fill="#172235" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="800">${escapeSvgText(card.title).slice(0, 48)}</text>
+  <text x="56" y="192" fill="#526276" font-family="Inter,Arial,sans-serif" font-size="20">${escapeSvgText(card.body).slice(0, 68)}</text>
+  <text x="56" y="346" fill="#087D60" font-family="Inter,Arial,sans-serif" font-size="16">Feel the need. Knead the feel.</text>
 </svg>`;
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);

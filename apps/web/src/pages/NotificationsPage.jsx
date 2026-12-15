@@ -81,7 +81,7 @@ export function NotificationsPage() {
               style={{
                 padding: 12,
                 borderRadius: 14,
-                background: n.readAt ? 'rgba(11, 4, 24, 0.35)' : 'rgba(250, 204, 21, 0.12)',
+                background: n.readAt ? '#F5F7FA' : '#E7F4EF',
                 border: '1px solid var(--card-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
