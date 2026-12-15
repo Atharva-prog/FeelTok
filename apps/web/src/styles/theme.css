@@ -499,3 +499,29 @@ h1,h2,h3 { line-height: 1.24; letter-spacing: -.025em; }
   .input-field { font-size: 16px; }
   .mobile-more-menu { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Responsive post header fix */
+.post-header > a {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+}
+.post-header > a > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.post-header > div:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .post-header > a {
+    flex: 0 0 100%;
+  }
+  .post-header > div:last-child {
+    flex: 0 0 100%;
+    justify-content: flex-start;
+  }
+}
