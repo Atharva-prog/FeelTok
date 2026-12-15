@@ -78,6 +78,10 @@ export function CreatePostPage() {
       return;
     }
 
+    if (combinedCaption.length > LIMITS.MAX_CAPTION_LENGTH) {
+      setError('Caption and highlight quote together must be 1000 characters or fewer.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
@@ -186,7 +190,7 @@ export function CreatePostPage() {
               onChange={(e) => setVisibility(e.target.value)}
             >
               {POST_VISIBILITIES.map((vis) => (
-                <option key={vis} value={vis} style={{ background: '#1A0B3A' }}>
+                <option key={vis} value={vis} style={{ background: '#FFFFFF' }}>
                   {vis.charAt(0).toUpperCase() + vis.slice(1)}
                 </option>
               ))}
@@ -223,8 +227,8 @@ export function CreatePostPage() {
                   right: 14,
                   padding: '8px 12px',
                   borderRadius: 12,
-                  background: 'rgba(11, 4, 24, 0.72)',
-                  color: 'var(--gold)',
+                  background: 'rgba(15, 23, 42, 0.72)',
+                  color: '#FFFFFF',
                   fontWeight: 700,
                   textAlign: 'center'
                 }}

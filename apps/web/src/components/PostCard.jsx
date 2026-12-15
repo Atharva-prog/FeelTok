@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, MessageSquare, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Flag, Heart, MessageSquare, Pencil, Share2, Trash2 } from 'lucide-react';
 import { HI_SIX_MAP, REACTION_EMOJIS, REACTION_TYPES, VIBES } from '@feeltok/shared/constants';
+import { MoodIcon } from './MoodIcon.jsx';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 
@@ -10,12 +11,17 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
   const [editing, setEditing] = useState(false);
   const [captionDraft, setCaptionDraft] = useState(post.caption);
   const [busy, setBusy] = useState(false);
+  const [reacting, setReacting] = useState(false);
+  const [reactionError, setReactionError] = useState('');
 
   const vibeMeta = VIBES.find((v) => v.id === post.vibe);
   const emotionMeta = post.emotion ? HI_SIX_MAP[post.emotion] : null;
   const isOwner = user?.id === post.authorId;
 
   const handleReact = async (type) => {
+    if (reacting) return;
+    setReacting(true);
+    setReactionError('');
     try {
       const res =
         post.myReaction === type
@@ -28,7 +34,9 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
         totalReactions: res.totalReactions
       });
     } catch {
-      // Ignore error
+      setReactionError('Could not update reaction. Please try again.');
+    } finally {
+      setReacting(false);
     }
   };
 
@@ -56,8 +64,8 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
   };
 
   return (
-    <article className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+    <article className="glass-card post-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="post-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}> 
         <Link
           to={`/u/${post.author?.handle}`}
           style={{ display: 'flex', alignItems: 'center', gap: 10 }}
@@ -86,7 +94,7 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
             </span>
           )}
           <span className="vibe-badge">
-            <span>{vibeMeta?.emoji || '✨'}</span>
+            <MoodIcon vibe={post.vibe} size={16}/>
             <span>{vibeMeta?.label || post.vibe}</span>
           </span>
           {isOwner ? (
@@ -144,11 +152,13 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
           </div>
         </form>
       ) : (
-        <p style={{ margin: 0, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{post.caption}</p>
+        <p className="post-caption" style={{ margin: 0, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{post.caption}</p>
       )}
 
       {post.mediaUrl && (
         <img
+          className="post-photo"
+          loading="lazy"
           src={post.mediaUrl}
           alt="Post attachment"
           style={{
@@ -161,6 +171,7 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
         />
       )}
 
+      {reactionError && <div className="error-banner" role="alert">{reactionError}</div>}
       <div
         style={{
           display: 'flex',
@@ -169,7 +180,7 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
           flexWrap: 'wrap',
           gap: 8,
           paddingTop: 6,
-          borderTop: '1px solid rgba(196, 181, 253, 0.14)'
+          borderTop: '1px solid #DCE4EC'
         }}
       >
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -180,11 +191,15 @@ export function PostCard({ post, onUpdated, onDeleted, onReport }) {
               <button
                 key={type}
                 type="button"
-                className={`btn-ghost chip ${active ? 'active' : ''}`}
+                className={`btn-ghost chip reaction-chip ${active ? 'active' : ''}`}
                 style={{ minHeight: 38, padding: '4px 10px', fontSize: '0.85rem' }}
+                aria-label={type === 'heart' ? (active ? 'Unlike' : 'Like') : `${active ? 'Remove' : 'Add'} ${type} reaction`}
+                aria-pressed={active}
+                disabled={reacting}
                 onClick={() => handleReact(type)}
               >
-                <span>{REACTION_EMOJIS[type]}</span>
+                {type === 'heart' ? <Heart size={18} fill={active ? 'currentColor' : 'none'} color={active ? 'var(--success)' : 'currentColor'} aria-hidden="true"/> : <span aria-hidden="true">{REACTION_EMOJIS[type]}</span>}
+                {type === 'heart' && <span>{active ? 'Liked' : 'Like'}</span>}
                 {count > 0 && <span>{count}</span>}
               </button>
             );

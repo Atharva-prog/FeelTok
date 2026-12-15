@@ -151,7 +151,7 @@ export function ChatWindow({
             marginTop: 10,
             padding: 12,
             borderRadius: 14,
-            background: 'rgba(11, 4, 24, 0.55)',
+            background: '#EEF2F6',
             border: '1px solid var(--card-border)',
             display: 'flex',
             flexDirection: 'column',

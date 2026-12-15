@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HI_SIX, RELATIONSHIP_ROLES, VIBES } from '@feeltok/shared/constants';
+import { Brand } from '../components/Brand.jsx';
+import { MoodIcon } from '../components/MoodIcon.jsx';
+import { Check } from 'lucide-react';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 
@@ -48,17 +51,17 @@ export function OnboardingPage() {
   };
 
   return (
-    <div style={{ maxWidth: 660, margin: '40px auto', padding: 16 }}>
-      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <div>
-            <h1 style={{ margin: '0 0 4px', color: 'var(--gold)' }}>Your FeelTok Story</h1>
-            <p className="muted" style={{ margin: 0 }}>
-              Step {step} of 3 — Personalize your circle, Hi Six hero emotion, and feed vibes.
-            </p>
-          </div>
-          <span className="vibe-badge">Step {step}/3</span>
+    <div className="onboarding-shell">
+      <div className="onboarding-brand"><Brand /></div>
+      <div className="glass-card onboarding-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className="onboarding-progress" aria-label={`Step ${step} of 3`}>
+          {[1,2,3].map(n => <span key={n} className={n <= step ? 'complete' : ''}/>)}
         </div>
+        <header className="onboarding-heading">
+          <span className="section-kicker">Your FeelTok Story · Step {step} of 3</span>
+          <h1>{step === 1 ? 'Make FeelTok yours.' : step === 2 ? 'How are you feeling today?' : 'Find your wavelength.'}</h1>
+          <p className="muted">{step === 1 ? 'Choose how you show up for others and your hero emotion.' : step === 2 ? 'Tell your story and choose the vibe that matches your mood.' : 'Choose at least three vibes to personalise your feed.'}</p>
+        </header>
 
         {error && <div className="error-banner">{error}</div>}
 
@@ -71,7 +74,7 @@ export function OnboardingPage() {
                   <button
                     key={role}
                     type="button"
-                    className={`btn-ghost chip ${relationshipRole === role ? 'active' : ''}`}
+                    aria-pressed={relationshipRole === role} className={`btn-ghost chip ${relationshipRole === role ? 'active' : ''}`}
                     onClick={() => setRelationshipRole(role)}
                   >
                     {role}
@@ -87,7 +90,7 @@ export function OnboardingPage() {
                   <button
                     key={h.id}
                     type="button"
-                    className={`btn-ghost chip ${heroEmotion === h.id ? 'active' : ''}`}
+                    aria-pressed={heroEmotion === h.id} className={`btn-ghost chip ${heroEmotion === h.id ? 'active' : ''}`}
                     onClick={() => setHeroEmotion(h.id)}
                   >
                     <span>{h.emoji}</span>
@@ -109,6 +112,7 @@ export function OnboardingPage() {
               <h3 style={{ margin: '0 0 10px' }}>3. Write your short &quot;My Story&quot;</h3>
               <textarea
                 className="input-field"
+                aria-label="My Story"
                 rows={3}
                 maxLength={500}
                 placeholder="One line about who you appreciate and the kindness you want to share..."
@@ -119,16 +123,17 @@ export function OnboardingPage() {
 
             <div>
               <h3 style={{ margin: '0 0 10px' }}>4. Your Current Vibe</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div className="mood-grid">
                 {VIBES.map((v) => (
                   <button
                     key={v.id}
                     type="button"
-                    className={`btn-ghost chip ${currentVibe === v.id ? 'active' : ''}`}
+                    aria-pressed={currentVibe === v.id} className={`btn-ghost chip mood-tile ${currentVibe === v.id ? 'active' : ''}`}
                     onClick={() => setCurrentVibe(v.id)}
                   >
-                    <span>{v.emoji}</span>
+                    <MoodIcon vibe={v.id} size={26}/>
                     <span>{v.label}</span>
+                    <Check className="mood-check" size={15} aria-hidden="true"/>
                   </button>
                 ))}
               </div>
@@ -151,16 +156,17 @@ export function OnboardingPage() {
               <h3 style={{ margin: '0 0 10px' }}>
                 5. Choose at least 3 Feed Vibes ({selected.length}/3+)
               </h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div className="mood-grid">
                 {VIBES.map((v) => (
                   <button
                     key={v.id}
                     type="button"
-                    className={`btn-ghost chip ${selected.includes(v.id) ? 'active' : ''}`}
+                    aria-pressed={selected.includes(v.id)} className={`btn-ghost chip mood-tile ${selected.includes(v.id) ? 'active' : ''}`}
                     onClick={() => toggleVibe(v.id)}
                   >
-                    <span>{v.emoji}</span>
+                    <MoodIcon vibe={v.id} size={26}/>
                     <span>{v.label}</span>
+                    <Check className="mood-check" size={15} aria-hidden="true"/>
                   </button>
                 ))}
               </div>
@@ -175,7 +181,7 @@ export function OnboardingPage() {
                 className="btn-gold"
                 style={{ flex: 1 }}
                 onClick={handleComplete}
-                disabled={busy}
+                disabled={busy || selected.length < 3}
               >
                 {busy ? 'Setting up your feed...' : 'Feed Ready — Enter FeelTok'}
               </button>

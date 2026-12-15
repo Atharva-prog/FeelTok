@@ -88,7 +88,7 @@ export function EmotionsPage() {
     <>
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <HeartHandshake size={22} color="#FACC15" />
+          <HeartHandshake size={22} color="#087D60" />
           <h2 style={{ margin: 0, color: 'var(--gold)' }}>Send a Feel (Hi Six)</h2>
         </div>
         <p className="muted" style={{ margin: 0 }}>
@@ -103,7 +103,7 @@ export function EmotionsPage() {
               borderRadius: 12,
               background: 'rgba(52, 211, 153, 0.16)',
               border: '1px solid rgba(52, 211, 153, 0.4)',
-              color: '#34D399'
+              color: '#087D60'
             }}
           >
             {success}
@@ -212,7 +212,7 @@ export function EmotionsPage() {
                   style={{
                     padding: 12,
                     borderRadius: 14,
-                    background: 'rgba(11, 4, 24, 0.5)',
+                    background: '#EEF2F6',
                     border: '1px solid var(--card-border)',
                     textAlign: 'center'
                   }}
@@ -234,7 +234,7 @@ export function EmotionsPage() {
                   height: 110,
                   padding: '10px 8px',
                   borderRadius: 14,
-                  background: 'rgba(11, 4, 24, 0.45)'
+                  background: '#EEF2F6'
                 }}
               >
                 {daily.map((d) => {
@@ -276,7 +276,7 @@ export function EmotionsPage() {
                     style={{
                       height: 8,
                       borderRadius: 999,
-                      background: 'rgba(255,255,255,0.08)',
+                      background: '#DCE4EC',
                       overflow: 'hidden'
                     }}
                   >

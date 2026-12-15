@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/http.js';
 import { PostCard } from '../components/PostCard.jsx';
 import { ReportSheet } from '../components/ReportSheet.jsx';
 
 export function PostDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [commentError, setCommentError] = useState('');
+  const [sending, setSending] = useState(false);
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]);
   const [body, setBody] = useState('');
@@ -24,11 +27,17 @@ export function PostDetailPage() {
 
   const handleAddComment = async (e) => {
     e.preventDefault();
-    if (!body.trim()) return;
-    const res = await api.addComment(id, body.trim());
-    setComments((prev) => [...prev, res.comment]);
-    setPost((prev) => (prev ? { ...prev, commentCount: (prev.commentCount || 0) + 1 } : prev));
-    setBody('');
+    if (!body.trim() || sending) return;
+    setSending(true);
+    setCommentError('');
+    try {
+      const res = await api.addComment(id, body.trim());
+      setComments((prev) => [...prev, res.comment]);
+      setPost((prev) => (prev ? { ...prev, commentCount: (prev.commentCount || 0) + 1 } : prev));
+      setBody('');
+    } catch (err) {
+      setCommentError(err.response?.data?.message || 'Could not send comment. Please try again.');
+    } finally { setSending(false); }
   };
 
   if (error) {
@@ -52,11 +61,13 @@ export function PostDetailPage() {
       <PostCard
         post={post}
         onUpdated={setPost}
+        onDeleted={() => navigate('/', { replace: true })}
         onReport={setReportTarget}
       />
 
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h3 style={{ margin: 0, color: 'var(--gold)' }}>Comments ({comments.length})</h3>
+        {commentError && <div className="error-banner" role="alert">{commentError}</div>}
         <form onSubmit={handleAddComment} style={{ display: 'flex', gap: 10 }}>
           <input
             className="input-field"
@@ -65,7 +76,7 @@ export function PostDetailPage() {
             placeholder="Add a thoughtful comment..."
             maxLength={500}
           />
-          <button type="submit" className="btn-primary">
+          <button type="submit" className="btn-primary" disabled={sending || !body.trim()}>
             Reply
           </button>
         </form>
@@ -79,8 +90,8 @@ export function PostDetailPage() {
               style={{
                 padding: 12,
                 borderRadius: 14,
-                background: 'rgba(11, 4, 24, 0.45)',
-                border: '1px solid rgba(196, 181, 253, 0.16)'
+                background: '#EEF2F6',
+                border: '1px solid #DCE4EC'
               }}
             >
               <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>

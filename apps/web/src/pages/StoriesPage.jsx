@@ -49,7 +49,7 @@ export function StoriesPage() {
     <>
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <BookOpen size={20} color="#FACC15" />
+          <BookOpen size={20} color="#087D60" />
           <h2 style={{ margin: 0, color: 'var(--gold)' }}>Curated Hi Six Stories</h2>
         </div>
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
@@ -81,7 +81,7 @@ export function StoriesPage() {
         <div
           className="glass-card"
           style={{
-            borderColor: 'rgba(250, 204, 21, 0.45)',
+            borderColor: '#B4D9CD',
             display: 'flex',
             flexDirection: 'column',
             gap: 8
