@@ -51,6 +51,14 @@ FeelTok is a full-stack mood-based social platform built as a JavaScript ES-modu
 
    Demo invite code seeded for `INVITE_ONLY=true`: `FEELTOK-WELCOME-1`.
 
+   - **Local URLs:** Web UI at `http://localhost:5173` | Backend API at `http://localhost:4000`
+   - **Access from other devices on the same Wi-Fi/LAN:** Vite is configured with `host: true`, so use the **Network** URL printed by `npm run dev:web` (e.g., `http://<your-ip>:5173`).
+   - **Access from anywhere (public tunnel while local servers are running):**
+     ```bash
+     npx localtunnel --port 5173
+     ```
+     *(or `cloudflared tunnel --url http://localhost:5173` — keep `npm run dev:server` and `npm run dev:web` running while the tunnel is active).*
+
 ## Hi Six & Platform Features
 - **Hi Six Emotions**: `love`, `gratitude`, `apology`, `appreciation`, `mindfulness`, `thank_you` alongside the 12 `VIBES`.
 - **Emotions Activities & Index** (`/emotions`): Send positive Feels, track weighted 7-day/30-day Emotions Index and breakdown.
