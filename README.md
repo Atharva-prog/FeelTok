@@ -24,13 +24,13 @@ FeelTok is a full-stack mood-based social platform built as a JavaScript ES-modu
    npm run dev:server
    npm run dev:web
    ```
-   > **Automatic Zero-Config Database:** If PostgreSQL is not running locally, the server automatically falls back to in-process **PGlite** and seeds the demo accounts below on startup, so `maya@feeltok.app` / `FeelTokDemo123!` works immediately on any machine without Docker, `.env`, or `zrok`.
+   > **Automatic Zero-Config Database:** If PostgreSQL is not running locally, the server automatically falls back to in-process **PGlite** and seeds the demo accounts below on startup, so `maya@feeltok.app` / `MayaGlow!2026` works immediately on any machine without Docker, `.env`, or `zrok`.
 
-   Demo accounts (password: `FeelTokDemo123!`):
-   - `maya@feeltok.app` (`@maya_glow`, user)
-   - `leo@feeltok.app` (`@leo_pulse`, user)
-   - `zara@feeltok.app` (`@zara_moon`, user)
-   - `admin@feeltok.app` (`@feeltok_admin`, admin)
+   Demo accounts (each with its own password):
+   - `maya@feeltok.app` (`@maya_glow`, user) — `MayaGlow!2026`
+   - `leo@feeltok.app` (`@leo_pulse`, user) — `LeoPulse!2026`
+   - `zara@feeltok.app` (`@zara_moon`, user) — `ZaraMoon!2026`
+   - `admin@feeltok.app` (`@feeltok_admin`, admin) — `AdminFeelTok!2026`
 
    Demo invite code seeded for `INVITE_ONLY=true`: `FEELTOK-WELCOME-1`.
 

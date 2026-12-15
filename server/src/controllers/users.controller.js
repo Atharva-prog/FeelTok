@@ -209,7 +209,8 @@ export async function getSuggestions(req, res, next) {
 
     const profiles = await prisma.profile.findMany({
       where: {
-        userId: { notIn: [...excludeIds] }
+        userId: { notIn: [...excludeIds] },
+        user: { role: 'user', status: 'active' }
       },
       take: 5,
       include: {

@@ -4,11 +4,11 @@ import { encrypt } from '../src/services/crypto.service.js';
 
 export async function seedDatabase() {
   console.log('Seeding FeelTok database...');
-  const demoPasswordHash = await hashPassword('FeelTokDemo123!');
 
   const usersData = [
     {
       email: 'admin@feeltok.app',
+      password: 'AdminFeelTok!2026',
       role: 'admin',
       handle: 'feeltok_admin',
       displayName: 'FeelTok Guardian',
@@ -21,6 +21,7 @@ export async function seedDatabase() {
     },
     {
       email: 'maya@feeltok.app',
+      password: 'MayaGlow!2026',
       role: 'user',
       handle: 'maya_glow',
       displayName: 'Maya Lin',
@@ -33,6 +34,7 @@ export async function seedDatabase() {
     },
     {
       email: 'leo@feeltok.app',
+      password: 'LeoPulse!2026',
       role: 'user',
       handle: 'leo_pulse',
       displayName: 'Leo Vance',
@@ -45,6 +47,7 @@ export async function seedDatabase() {
     },
     {
       email: 'zara@feeltok.app',
+      password: 'ZaraMoon!2026',
       role: 'user',
       handle: 'zara_moon',
       displayName: 'Zara Noor',
@@ -65,10 +68,11 @@ export async function seedDatabase() {
       continue;
     }
 
+    const passwordHash = await hashPassword(u.password);
     const user = await prisma.user.create({
       data: {
         email: u.email,
-        passwordHash: demoPasswordHash,
+        passwordHash,
         role: u.role,
         profile: {
           create: {
@@ -347,7 +351,7 @@ export async function seedDatabase() {
     });
   }
 
-  console.log('Seed completed! Demo login: maya@feeltok.app / FeelTokDemo123! (admin: admin@feeltok.app)');
+  console.log('Seed completed! Demo logins: maya@feeltok.app / MayaGlow!2026 | admin@feeltok.app / AdminFeelTok!2026');
 }
 
 const isDirectRun = process.argv[1]?.replace(/\\/g, '/').endsWith('/prisma/seed.js');
