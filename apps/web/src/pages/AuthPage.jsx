@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
+import { Brand } from '../components/Brand.jsx';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 
@@ -54,7 +54,7 @@ export function AuthPage({ mode = 'login' }) {
   const apiBase = import.meta.env.VITE_API_URL || '';
 
   return (
-    <div
+    <div className="auth-shell"
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -63,13 +63,9 @@ export function AuthPage({ mode = 'login' }) {
         padding: 16
       }}
     >
-      <div className="glass-card" style={{ width: '100%', maxWidth: 440 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <Sparkles size={26} color="#FACC15" />
-          <h1 style={{ margin: 0, fontSize: '1.65rem' }}>
-            Feel<span style={{ color: 'var(--gold)' }}>Tok</span>
-          </h1>
-        </div>
+      <div className="glass-card auth-card" style={{ width: '100%', maxWidth: 440 }}>
+        <Brand />
+        <div className="auth-heading"><span className="section-kicker">FIND YOUR WAVELENGTH</span><h1>{isSignup ? 'Share how you feel.' : 'Welcome back.'}</h1></div>
         <p className="muted" style={{ marginTop: 0 }}>
           {isSignup
             ? 'Share your mood, follow your vibe tribe, and chat privately.'
@@ -86,6 +82,8 @@ export function AuthPage({ mode = 'login' }) {
           <input
             className="input-field"
             type="email"
+            aria-label="Email address"
+            autoComplete={'email'}
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -96,7 +94,7 @@ export function AuthPage({ mode = 'login' }) {
               <input
                 className="input-field"
                 type="text"
-                placeholder="Handle (e.g. maya_glow)"
+                aria-label="Handle" placeholder="Handle (e.g. maya_glow)"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
                 required
@@ -104,7 +102,7 @@ export function AuthPage({ mode = 'login' }) {
               <input
                 className="input-field"
                 type="text"
-                placeholder="Display name"
+                aria-label="Display name" placeholder="Display name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 required
@@ -112,6 +110,7 @@ export function AuthPage({ mode = 'login' }) {
               <input
                 className="input-field"
                 type="text"
+                aria-label="Invite code"
                 placeholder={
                   inviteConfig.canBootstrapAdmin
                     ? 'First user bootstraps Admin (invite optional)'
@@ -128,6 +127,8 @@ export function AuthPage({ mode = 'login' }) {
           <input
             className="input-field"
             type="password"
+            aria-label="Password"
+            autoComplete={isSignup ? 'new-password' : 'current-password'}
             placeholder="Password (min 8 chars)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

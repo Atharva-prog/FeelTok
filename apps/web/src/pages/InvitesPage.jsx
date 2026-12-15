@@ -73,7 +73,7 @@ export function InvitesPage() {
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UserPlus size={20} color="#FACC15" />
+            <UserPlus size={20} color="#087D60" />
             <h2 style={{ margin: 0, color: 'var(--gold)' }}>Invite a Friend</h2>
           </div>
           <span className="vibe-badge">

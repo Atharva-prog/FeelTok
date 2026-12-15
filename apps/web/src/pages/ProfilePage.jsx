@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Ban, Flag, HeartHandshake, MessageCircle } from 'lucide-react';
 import { HI_SIX, HI_SIX_MAP, RELATIONSHIP_ROLES, VIBES } from '@feeltok/shared/constants';
 import { api } from '../api/http.js';
@@ -110,7 +110,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="glass-card profile-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}> 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div className="avatar-ring" style={{ width: 64, height: 64, fontSize: '1.4rem' }}>
@@ -196,7 +196,7 @@ export function ProfilePage() {
             style={{
               padding: 12,
               borderRadius: 14,
-              background: 'rgba(11, 4, 24, 0.45)',
+              background: '#EEF2F6',
               border: '1px solid var(--card-border)'
             }}
           >
@@ -207,7 +207,7 @@ export function ProfilePage() {
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 20 }}>
+        <div className="profile-stats">
           <span>
             <strong>{profile.counts.posts}</strong> <span className="muted">Posts</span>
           </span>
@@ -256,7 +256,7 @@ export function ProfilePage() {
                 onChange={(e) => setRoleDraft(e.target.value)}
               >
                 {RELATIONSHIP_ROLES.map((role) => (
-                  <option key={role} value={role} style={{ background: '#1A0B3A' }}>
+                  <option key={role} value={role} style={{ background: '#FFFFFF' }}>
                     {role}
                   </option>
                 ))}
@@ -267,7 +267,7 @@ export function ProfilePage() {
                 onChange={(e) => setHeroDraft(e.target.value)}
               >
                 {HI_SIX.map((h) => (
-                  <option key={h.id} value={h.id} style={{ background: '#1A0B3A' }}>
+                  <option key={h.id} value={h.id} style={{ background: '#FFFFFF' }}>
                     {h.emoji} {h.label}
                   </option>
                 ))}
@@ -279,7 +279,7 @@ export function ProfilePage() {
               onChange={(e) => setVibeDraft(e.target.value)}
             >
               {VIBES.map((v) => (
-                <option key={v.id} value={v.id} style={{ background: '#1A0B3A' }}>
+                <option key={v.id} value={v.id} style={{ background: '#FFFFFF' }}>
                   {v.emoji} {v.label}
                 </option>
               ))}
@@ -291,6 +291,9 @@ export function ProfilePage() {
         )}
       </div>
 
+      {(profile.posts || []).some(post => post.mediaUrl) && <section className="glass-card profile-gallery"><h3>Photos</h3><div className="photo-grid">{profile.posts.filter(post => post.mediaUrl).map(post => <Link key={post.id} to={`/post/${post.id}`} aria-label={`View post: ${post.caption || 'Photo'}`}><img src={post.mediaUrl} alt={post.caption || 'Photo post'} loading="lazy"/></Link>)}</div></section>}
+      <h3 className="section-heading">Posts</h3>
+      {(profile.posts || []).length === 0 && <div className="glass-card muted">No posts yet.</div>}
       {(profile.posts || []).map((post) => (
         <PostCard
           key={post.id}

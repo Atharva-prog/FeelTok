@@ -40,7 +40,7 @@ export function ReportSheet({ target, onClose, onSubmitted }) {
         position: 'fixed',
         inset: 0,
         zIndex: 100,
-        background: 'rgba(11, 4, 24, 0.76)',
+        background: 'rgba(15, 23, 42, 0.66)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
