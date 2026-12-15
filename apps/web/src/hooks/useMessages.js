@@ -4,10 +4,12 @@ import { getSocket } from '../api/socket.js';
 import { useAuthStore } from '../store/authStore.js';
 import { useChatStore } from '../store/chatStore.js';
 
+const EMPTY_ARRAY = [];
+
 export function useMessages(conversationId) {
   const user = useAuthStore((s) => s.user);
-  const messages = useChatStore((s) => s.messagesByConv[conversationId] || []);
-  const typingUsers = useChatStore((s) => s.typingByConv[conversationId] || []);
+  const messages = useChatStore((s) => s.messagesByConv[conversationId]) ?? EMPTY_ARRAY;
+  const typingUsers = useChatStore((s) => s.typingByConv[conversationId]) ?? EMPTY_ARRAY;
   const [loading, setLoading] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);

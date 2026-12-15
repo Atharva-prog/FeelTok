@@ -112,6 +112,7 @@ export function createFeelTokApi(http) {
     getMe: () => http.get('/api/users/me').then((r) => r.data),
     updateMe: (data) => http.patch('/api/users/me', data).then((r) => r.data),
     getProfile: (handle) => http.get(`/api/users/${encodeURIComponent(handle)}`).then((r) => r.data),
+    getSuggestions: () => http.get('/api/users/suggestions').then((r) => r.data),
     saveInterests: (vibes) => http.put('/api/users/me/interests', { vibes }).then((r) => r.data),
 
     // Follows
