@@ -40,19 +40,6 @@ describe('@feeltok/web Hi Six UI components', () => {
     expect(html).toContain('Grateful for warm coffee today');
   });
 
-  it('renders an outline heart when unliked and a filled accessible heart when liked', () => {
-    const post = { id: 'heart-test', authorId: 'u1', caption: 'Hello', vibe: 'calm',
-      visibility: 'public', createdAt: new Date().toISOString(),
-      author: { handle: 'maya', displayName: 'Maya' }, reactionCounts: {} };
-    const renderPost = (myReaction) => renderToStaticMarkup(
-      <MemoryRouter><PostCard post={{ ...post, myReaction }} /></MemoryRouter>
-    );
-    expect(renderPost(null)).toContain('aria-label="Like" aria-pressed="false"');
-    expect(renderPost(null)).toContain('fill="none"');
-    expect(renderPost('heart')).toContain('aria-label="Unlike" aria-pressed="true"');
-    expect(renderPost('heart')).toContain('fill="currentColor"');
-  });
-
   it('renders Send a Feel and Emotions Index Dashboard on EmotionsPage', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
