@@ -1,11 +1,19 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
+import { z } from 'zod';
 import { HI_SIX } from '@feeltok/shared/constants';
 import { prisma } from '../config/db.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { decrypt, encrypt } from '../services/crypto.service.js';
 import { getEmotionsIndexForUser } from '../services/emotions.service.js';
+import { getIo } from '../sockets/index.js';
 import { adminReportUpdateSchema, adminUserStatusSchema } from '../validators/index.js';
 import { createHttpError, stripHtml } from '../utils/sanitize.js';
+
+const adminMessageSchema = z.object({
+  body: z.string().trim().min(1, 'Message cannot be empty').max(2000)
+});
 
 const router = Router();
 
@@ -530,6 +538,174 @@ router.patch('/reports/:id', validate(adminReportUpdateSchema), async (req, res,
     });
 
     return res.json({ report: updated });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/chats', async (_req, res, next) => {
+  try {
+    const conversations = await prisma.conversation.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        members: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                profile: { select: { handle: true, displayName: true } }
+              }
+            }
+          }
+        },
+        messages: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+          include: {
+            sender: {
+              select: {
+                id: true,
+                profile: { select: { handle: true, displayName: true } }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const items = conversations.map((c) => ({
+      id: c.id,
+      type: c.type,
+      name: c.name,
+      createdAt: c.createdAt,
+      members: c.members.map((m) => ({
+        userId: m.userId,
+        role: m.role,
+        handle: m.user?.profile?.handle || 'unknown',
+        displayName: m.user?.profile?.displayName || 'FeelTok User'
+      })),
+      messages: c.messages.map((m) => {
+        let body = '';
+        try {
+          body = decrypt({ ct: m.ciphertext, iv: m.iv, tag: m.authTag });
+        } catch {
+          body = '[Encrypted message]';
+        }
+        return {
+          id: m.id,
+          conversationId: m.conversationId,
+          senderId: m.senderId,
+          senderHandle: m.sender?.profile?.handle || 'admin',
+          senderName: m.sender?.profile?.displayName || 'Admin',
+          type: m.type,
+          body,
+          createdAt: m.createdAt
+        };
+      })
+    }));
+
+    return res.json({ items });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/chats/:id/messages', validate(adminMessageSchema), async (req, res, next) => {
+  try {
+    const conversation = await prisma.conversation.findUnique({ where: { id: req.params.id } });
+    if (!conversation) {
+      return next(createHttpError(404, 'Chat not found', 'NOT_FOUND'));
+    }
+
+    const cleanBody = stripHtml(req.body.body);
+    if (!cleanBody) {
+      return next(createHttpError(400, 'Message cannot be empty', 'VALIDATION_ERROR'));
+    }
+
+    const encrypted = encrypt(cleanBody);
+    const clientMessageId = `admin-${crypto.randomUUID()}`;
+
+    const created = await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        senderId: req.user.id,
+        ciphertext: encrypted.ct,
+        iv: encrypted.iv,
+        authTag: encrypted.tag,
+        clientMessageId,
+        type: 'text'
+      },
+      include: {
+        sender: {
+          select: { id: true, profile: { select: { handle: true, displayName: true, avatarUrl: true } } }
+        }
+      }
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user.id,
+        action: 'ADMIN_MESSAGE_ADD',
+        meta: { conversationId: conversation.id, messageId: created.id }
+      }
+    });
+
+    const formatted = {
+      id: created.id,
+      conversationId: created.conversationId,
+      senderId: created.senderId,
+      senderHandle: created.sender?.profile?.handle || 'feeltok_admin',
+      senderName: created.sender?.profile?.displayName || 'FeelTok Guardian',
+      type: created.type,
+      body: cleanBody,
+      createdAt: created.createdAt
+    };
+
+    const io = getIo();
+    if (io) {
+      io.to(`conv:${conversation.id}`).emit('message:new', {
+        ...formatted,
+        sender: created.sender?.profile
+          ? {
+              id: created.sender.id,
+              handle: created.sender.profile.handle,
+              displayName: created.sender.profile.displayName,
+              avatarUrl: created.sender.profile.avatarUrl
+            }
+          : null,
+        clientMessageId
+      });
+    }
+
+    return res.status(201).json({ message: formatted });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/messages/:id', async (req, res, next) => {
+  try {
+    const msg = await prisma.message.findUnique({ where: { id: req.params.id } });
+    if (!msg || msg.deletedAt) {
+      return next(createHttpError(404, 'Message not found', 'NOT_FOUND'));
+    }
+
+    await prisma.message.update({
+      where: { id: msg.id },
+      data: { deletedAt: new Date() }
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user.id,
+        action: 'ADMIN_MESSAGE_DELETE',
+        meta: { conversationId: msg.conversationId, messageId: msg.id }
+      }
+    });
+
+    return res.json({ deleted: true, id: msg.id });
   } catch (err) {
     return next(err);
   }

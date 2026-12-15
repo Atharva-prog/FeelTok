@@ -41,6 +41,8 @@ export function AuthPage({ mode = 'login' }) {
 
       if (isSignup || (res.user?.interests || []).length < 3) {
         navigate('/onboarding');
+      } else if (res.user?.role === 'admin' || res.user?.role === 'super_admin') {
+        navigate('/admin');
       } else {
         navigate('/');
       }

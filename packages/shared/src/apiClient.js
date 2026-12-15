@@ -183,6 +183,11 @@ export function createFeelTokApi(http) {
     deleteAdminGroup: (id) => http.delete(`/api/admin/groups/${encodeURIComponent(id)}`).then((r) => r.data),
     getAdminPosts: () => http.get('/api/admin/posts').then((r) => r.data),
     deleteAdminPost: (id) => http.delete(`/api/admin/posts/${encodeURIComponent(id)}`).then((r) => r.data),
+    getAdminChats: () => http.get('/api/admin/chats').then((r) => r.data),
+    addAdminChatMessage: (conversationId, body) =>
+      http.post(`/api/admin/chats/${encodeURIComponent(conversationId)}/messages`, { body }).then((r) => r.data),
+    deleteAdminMessage: (messageId) =>
+      http.delete(`/api/admin/messages/${encodeURIComponent(messageId)}`).then((r) => r.data),
 
     // Hi Six Emotions & Index
     sendFeel: (data) => http.post('/api/emotions/activities', data).then((r) => r.data),

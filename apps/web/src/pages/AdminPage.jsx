@@ -19,6 +19,8 @@ export function AdminPage() {
   const [activityTo, setActivityTo] = useState('');
   const [groups, setGroups] = useState([]);
   const [posts, setPosts] = useState([]);
+  const [chats, setChats] = useState([]);
+  const [chatDrafts, setChatDrafts] = useState({});
   const [storyTitle, setStoryTitle] = useState('');
   const [storyBody, setStoryBody] = useState('');
   const [storyEmotion, setStoryEmotion] = useState('gratitude');
@@ -27,7 +29,7 @@ export function AdminPage() {
   const loadAdminData = useCallback(async () => {
     setError('');
     try {
-      const [statsRes, reportsRes, storiesRes, usersRes, actRes, groupsRes, postsRes] =
+      const [statsRes, reportsRes, storiesRes, usersRes, actRes, groupsRes, postsRes, chatsRes] =
         await Promise.all([
           api.getAdminStats(),
           api.getAdminReports(),
@@ -42,7 +44,8 @@ export function AdminPage() {
             })
             .catch(() => ({ items: [] })),
           api.getAdminGroups().catch(() => ({ items: [] })),
-          api.getAdminPosts().catch(() => ({ items: [] }))
+          api.getAdminPosts().catch(() => ({ items: [] })),
+          api.getAdminChats().catch(() => ({ items: [] }))
         ]);
       setStats(statsRes.stats);
       setCharts(statsRes.charts || null);
@@ -53,6 +56,7 @@ export function AdminPage() {
       setActivity(actRes.items || []);
       setGroups(groupsRes.items || []);
       setPosts(postsRes.items || []);
+      setChats(chatsRes.items || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Admin access required');
     }
@@ -118,6 +122,20 @@ export function AdminPage() {
     await loadAdminData();
   };
 
+  const handleAddChatMessage = async (e, chatId) => {
+    e.preventDefault();
+    const text = (chatDrafts[chatId] || '').trim();
+    if (!text) return;
+    await api.addAdminChatMessage(chatId, text);
+    setChatDrafts((prev) => ({ ...prev, [chatId]: '' }));
+    await loadAdminData();
+  };
+
+  const handleDeleteChatMessage = async (messageId) => {
+    await api.deleteAdminMessage(messageId);
+    await loadAdminData();
+  };
+
   if (error) {
     return (
       <div className="glass-card">
@@ -137,6 +155,7 @@ export function AdminPage() {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {[
               ['overview', 'Overview & Charts'],
+              ['chats', 'Chats & Messages'],
               ['users', 'Users'],
               ['activity', 'Activity Monitor'],
               ['moderation', 'Moderation & Stories']
@@ -243,6 +262,94 @@ export function AdminPage() {
             </div>
           )}
         </>
+      )}
+
+      {tab === 'chats' && (
+        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h3 style={{ margin: 0, color: 'var(--gold)' }}>All Chats &amp; Messages ({chats.length})</h3>
+          {chats.length === 0 ? (
+            <p className="muted" style={{ margin: 0 }}>No conversations found.</p>
+          ) : (
+            chats.map((chat) => (
+              <div
+                key={chat.id}
+                style={{
+                  padding: 12,
+                  borderRadius: 12,
+                  border: '1px solid var(--card-border)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <div>
+                    <strong>{chat.name || `Direct Chat (${chat.members.map((m) => `@${m.handle}`).join(', ')})`}</strong>{' '}
+                    <span className="muted" style={{ fontSize: '0.82rem' }}>
+                      · {chat.type} · {chat.messages.length} messages
+                    </span>
+                  </div>
+                </div>
+
+                {chat.messages.length === 0 ? (
+                  <p className="muted" style={{ margin: 0, fontSize: '0.85rem' }}>No messages in this chat.</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {chat.messages.map((m) => (
+                      <div
+                        key={m.id}
+                        style={{
+                          padding: 8,
+                          borderRadius: 10,
+                          background: '#F5F7FA',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 8,
+                          flexWrap: 'wrap'
+                        }}
+                      >
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <span style={{ fontWeight: 600 }}>@{m.senderHandle}</span>{' '}
+                          <span className="muted" style={{ fontSize: '0.78rem' }}>
+                            ({new Date(m.createdAt).toLocaleString()})
+                          </span>
+                          <div style={{ marginTop: 2, overflowWrap: 'anywhere' }}>{m.body}</div>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          style={{ minHeight: 32, padding: '4px 10px', color: 'var(--danger)' }}
+                          onClick={() => handleDeleteChatMessage(m.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={(e) => handleAddChatMessage(e, chat.id)}
+                  style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+                >
+                  <input
+                    className="input-field"
+                    style={{ flex: 1, minWidth: 200 }}
+                    placeholder="Add an admin message to this chat..."
+                    value={chatDrafts[chat.id] || ''}
+                    onChange={(e) =>
+                      setChatDrafts((prev) => ({ ...prev, [chat.id]: e.target.value }))
+                    }
+                  />
+                  <button type="submit" className="btn-primary">
+                    Add Message
+                  </button>
+                </form>
+              </div>
+            ))
+          )}
+        </div>
       )}
 
       {tab === 'users' && (
