@@ -270,7 +270,16 @@ export function Layout() {
 
       </nav>
       {mobileMenuOpen && <nav id="mobile-more-menu" className="mobile-more-menu glass-card" aria-label="More navigation">
-        {extraMobile.map(({to,label,icon: Icon,badge}) => <NavLink key={to} to={to} className="nav-item touch-target" onClick={() => setMobileMenuOpen(false)}><Icon size={20}/>{label}{badge > 0 && <span className="badge-count">{badge}</span>}</NavLink>)}
+        {extraMobile.map(({ to, label, icon: Icon, badge }) => {
+          const NavIcon = Icon;
+          return (
+            <NavLink key={to} to={to} className="nav-item touch-target" onClick={() => setMobileMenuOpen(false)}>
+              <NavIcon size={20} />
+              {label}
+              {badge > 0 && <span className="badge-count">{badge}</span>}
+            </NavLink>
+          );
+        })}
         <button type="button" className="btn-ghost" onClick={() => {setMobileMenuOpen(false); handleLogout();}}>Sign out</button>
         <button type="button" className="btn-ghost" onClick={() => setMobileMenuOpen(false)}>Close menu</button>
       </nav>}
