@@ -3,24 +3,30 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search as SearchIcon } from 'lucide-react';
 import { api } from '../api/http.js';
 import { PostCard } from '../components/PostCard.jsx';
+import { ReportSheet } from '../components/ReportSheet.jsx';
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [q, setQ] = useState(searchParams.get('q') || '');
-  const [type, setType] = useState(searchParams.get('type') || 'people');
+  const q = searchParams.get('q') || '';
+  const type = ['people', 'hashtags', 'vibes'].includes(searchParams.get('type')) ? searchParams.get('type') : 'people';
+  const [reportTarget, setReportTarget] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError('');
+    setResults([]);
     api
       .search({ q, type })
       .then((res) => {
         if (!cancelled) setResults(res.items || []);
       })
       .catch(() => {
-        if (!cancelled) setResults([]);
+        if (!cancelled) setError('Search failed. Please try again.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -28,10 +34,9 @@ export function SearchPage() {
     return () => {
       cancelled = true;
     };
-  }, [q, type]);
+  }, [q, type, attempt]);
 
   const changeTab = (nextType) => {
-    setType(nextType);
     setSearchParams({ type: nextType, q });
   };
 
@@ -39,12 +44,11 @@ export function SearchPage() {
     <>
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <SearchIcon size={20} color="#FACC15" />
+          <SearchIcon size={20} color="#087D60" />
           <input
             className="input-field"
             value={q}
             onChange={(e) => {
-              setQ(e.target.value);
               setSearchParams({ type, q: e.target.value });
             }}
             placeholder={`Search ${type}...`}
@@ -72,7 +76,8 @@ export function SearchPage() {
         </div>
       )}
 
-      {!loading && results.length === 0 && (
+      {error && <div className="error-banner" role="alert">{error} <button type="button" className="btn-ghost" onClick={() => setAttempt(n => n + 1)}>Retry</button></div>}
+      {!loading && !error && results.length === 0 && (
         <div className="glass-card">
           <p className="muted" style={{ margin: 0 }}>No matching {type} found.</p>
         </div>
@@ -109,9 +114,11 @@ export function SearchPage() {
               key={post.id}
               post={post}
               onUpdated={(u) => setResults((prev) => prev.map((p) => (p.id === u.id ? u : p)))}
+              onReport={setReportTarget}
               onDeleted={(id) => setResults((prev) => prev.filter((p) => p.id !== id))}
             />
           ))}
+      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} />
     </>
   );
 }

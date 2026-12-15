@@ -176,7 +176,7 @@ export function AdminPage() {
                     style={{
                       padding: 12,
                       borderRadius: 14,
-                      background: 'rgba(11, 4, 24, 0.5)',
+                      background: '#EEF2F6',
                       border: '1px solid var(--card-border)',
                       textAlign: 'center'
                     }}
@@ -201,7 +201,7 @@ export function AdminPage() {
                   height: 110,
                   padding: '10px 8px',
                   borderRadius: 14,
-                  background: 'rgba(11, 4, 24, 0.45)'
+                  background: '#EEF2F6'
                 }}
               >
                 {dailySeries.map((d) => (
@@ -262,10 +262,10 @@ export function AdminPage() {
               value={userStatusFilter}
               onChange={(e) => setUserStatusFilter(e.target.value)}
             >
-              <option value="" style={{ background: '#1A0B3A' }}>All Statuses</option>
-              <option value="active" style={{ background: '#1A0B3A' }}>Active</option>
-              <option value="suspended" style={{ background: '#1A0B3A' }}>Suspended</option>
-              <option value="banned" style={{ background: '#1A0B3A' }}>Banned</option>
+              <option value="" style={{ background: '#FFFFFF' }}>All Statuses</option>
+              <option value="active" style={{ background: '#FFFFFF' }}>Active</option>
+              <option value="suspended" style={{ background: '#FFFFFF' }}>Suspended</option>
+              <option value="banned" style={{ background: '#FFFFFF' }}>Banned</option>
             </select>
           </div>
 
@@ -282,7 +282,7 @@ export function AdminPage() {
                 padding: 12,
                 borderRadius: 14,
                 border: '1px solid var(--gold)',
-                background: 'rgba(11, 4, 24, 0.55)',
+                background: '#EEF2F6',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 6
@@ -472,7 +472,7 @@ export function AdminPage() {
                 onChange={(e) => setStoryEmotion(e.target.value)}
               >
                 {HI_SIX.map((h) => (
-                  <option key={h.id} value={h.id} style={{ background: '#1A0B3A' }}>
+                  <option key={h.id} value={h.id} style={{ background: '#FFFFFF' }}>
                     {h.emoji} {h.label}
                   </option>
                 ))}

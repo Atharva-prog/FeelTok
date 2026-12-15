@@ -48,8 +48,8 @@ export function ConversationList({
             onClick={() => onSelect(conv.id)}
             className={`nav-item ${active ? 'active' : ''}`}
             style={{
-              border: active ? '1px solid rgba(250,204,21,0.45)' : '1px solid transparent',
-              background: active ? 'rgba(250,204,21,0.14)' : 'transparent',
+              border: active ? '1px solid #B4D9CD' : '1px solid transparent',
+              background: active ? '#E7F4EF' : 'transparent',
               textAlign: 'left',
               width: '100%',
               cursor: 'pointer'
@@ -58,7 +58,7 @@ export function ConversationList({
             <div style={{ position: 'relative' }}>
               <div className="avatar-ring" style={{ width: 40, height: 40 }}>
                 {isGroup ? (
-                  <Users size={18} color="#FACC15" />
+                  <Users size={18} color="#FFFFFF" />
                 ) : peer?.avatarUrl ? (
                   <img src={peer.avatarUrl} alt={peer.displayName} />
                 ) : (
@@ -75,8 +75,8 @@ export function ConversationList({
                     width: 11,
                     height: 11,
                     borderRadius: 99,
-                    background: '#34D399',
-                    border: '2px solid #1A0B3A'
+                    background: '#087D60',
+                    border: '2px solid #FFFFFF'
                   }}
                 />
               )}

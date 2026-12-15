@@ -75,7 +75,7 @@ export function CalendarPage() {
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Flame size={20} color="#FACC15" />
+            <Flame size={20} color="#087D60" />
             <h2 style={{ margin: 0, color: 'var(--gold)' }}>Emotions Block</h2>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -111,7 +111,7 @@ export function CalendarPage() {
                   style={{
                     padding: 12,
                     borderRadius: 14,
-                    background: 'rgba(11, 4, 24, 0.5)',
+                    background: '#EEF2F6',
                     border: '1px solid var(--card-border)',
                     textAlign: 'center'
                   }}
@@ -130,7 +130,7 @@ export function CalendarPage() {
                     padding: 10,
                     borderRadius: 12,
                     border: `1px solid ${item.color}55`,
-                    background: 'rgba(11, 4, 24, 0.35)'
+                    background: '#F5F7FA'
                   }}
                 >
                   <div style={{ fontWeight: 700 }}>
@@ -150,7 +150,7 @@ export function CalendarPage() {
       <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CalendarIcon size={20} color="#FACC15" />
+            <CalendarIcon size={20} color="#087D60" />
             <h2 style={{ margin: 0, color: 'var(--gold)' }}>Happiness Calendar ({calendar.month})</h2>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -181,12 +181,12 @@ export function CalendarPage() {
                 key={d.date}
                 type="button"
                 onClick={() => setSelectedDay(d)}
-                className="touch-target"
+                className="touch-target calendar-day"
                 style={{
                   minHeight: 54,
                   borderRadius: 12,
                   border: active ? '2px solid var(--gold)' : '1px solid var(--card-border)',
-                  background: d.color ? `${d.color}33` : 'rgba(11, 4, 24, 0.4)',
+                  background: d.color ? `${d.color}33` : '#EEF2F6',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
@@ -237,7 +237,7 @@ export function CalendarPage() {
               padding: 12,
               borderRadius: 14,
               border: '1px solid var(--card-border)',
-              background: 'rgba(11, 4, 24, 0.45)',
+              background: '#EEF2F6',
               display: 'flex',
               flexDirection: 'column',
               gap: 6

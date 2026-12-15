@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HI_SIX, VIBES } from '@feeltok/shared/constants';
+import { useAuthStore } from '../store/authStore.js';
+import { MoodIcon } from '../components/MoodIcon.jsx';
 import { api } from '../api/http.js';
 import { PostCard } from '../components/PostCard.jsx';
 import { ReportSheet } from '../components/ReportSheet.jsx';
 
 export function FeedPage() {
+  const user = useAuthStore(s => s.user);
+  const currentVibe = VIBES.find(v => v.id === user?.profile?.currentVibe);
+  const firstName = user?.profile?.displayName?.trim().split(/\s+/)[0] || 'there';
   const [filter, setFilter] = useState('all');
   const [vibe, setVibe] = useState('');
   const [emotion, setEmotion] = useState('');
@@ -41,19 +46,23 @@ export function FeedPage() {
 
   return (
     <>
-      <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <section className="feed-intro">
+        <div><span className="section-kicker">YOUR SPACE</span><h1>Hey, {firstName}!</h1><div className="feed-vibe muted">Your vibe today: <strong>{currentVibe?.label || 'Not set'}</strong>{currentVibe && <MoodIcon vibe={currentVibe.id}/>}</div></div>
+        <Link to={`/u/${user?.profile?.handle || 'me'}`} className="avatar-ring feed-avatar" aria-label="Your profile">{user?.profile?.avatarUrl ? <img src={user.profile.avatarUrl} alt=""/> : firstName[0]?.toUpperCase()}</Link>
+      </section>
+      <div className="glass-card feed-filter-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="feed-controls" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"
-              className={`btn-ghost chip ${filter === 'all' ? 'active' : ''}`}
+              aria-pressed={filter === 'all'} className={`btn-ghost chip ${filter === 'all' ? 'active' : ''}`}
               onClick={() => setFilter('all')}
             >
               For You
             </button>
             <button
               type="button"
-              className={`btn-ghost chip ${filter === 'following' ? 'active' : ''}`}
+              aria-pressed={filter === 'following'} className={`btn-ghost chip ${filter === 'following' ? 'active' : ''}`}
               onClick={() => setFilter('following')}
             >
               Following
@@ -64,7 +73,7 @@ export function FeedPage() {
           </Link>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+        <div className="filter-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
           <button
             type="button"
             className={`btn-ghost chip ${vibe === '' ? 'active' : ''}`}
@@ -77,16 +86,16 @@ export function FeedPage() {
             <button
               key={v.id}
               type="button"
-              className={`btn-ghost chip ${vibe === v.id ? 'active' : ''}`}
+              aria-pressed={vibe === v.id} className={`btn-ghost chip ${vibe === v.id ? 'active' : ''}`}
               style={{ minHeight: 36, padding: '4px 12px', whiteSpace: 'nowrap' }}
               onClick={() => setVibe(v.id)}
             >
-              {v.emoji} {v.label}
+              <MoodIcon vibe={v.id} size={16}/> {v.label}
             </button>
           ))}
         </div>
 
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+        <div className="filter-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
           <button
             type="button"
             className={`btn-ghost chip ${emotion === '' ? 'active' : ''}`}

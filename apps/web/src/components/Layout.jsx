@@ -8,14 +8,18 @@ import {
   HeartHandshake,
   Home,
   LogOut,
+  Menu,
   MessageCircle,
-  PlusCircle,
+  Plus,
   Search,
   Shield,
   ShieldAlert,
   User,
   UserPlus
 } from 'lucide-react';
+import { Brand } from './Brand.jsx';
+import { VIBES } from '@feeltok/shared/constants';
+import { MoodIcon } from './MoodIcon.jsx';
 import { api } from '../api/http.js';
 import { useAuthStore } from '../store/authStore.js';
 import { useChatStore } from '../store/chatStore.js';
@@ -29,6 +33,7 @@ export function Layout() {
   const unreadNotifications = useChatStore((s) => s.unreadNotifications);
   const [suggestions, setSuggestions] = useState({ suggestedPeople: [], trendingVibes: [] });
   const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -69,34 +74,28 @@ export function Layout() {
     { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadNotifications },
     { to: '/messages', label: 'Messages', icon: MessageCircle, badge: unreadMessages },
     { to: `/u/${user?.profile?.handle || 'me'}`, label: 'Profile', icon: User },
-    { to: '/create', label: 'Create', icon: PlusCircle }
+    { to: '/create', label: 'Create', icon: Plus }
   ];
+
+  const primaryMobile = [navItems[0], navItems[4], navItems[8], navItems[5], navItems[7]];
+  const extraMobile = [navItems[1], navItems[2], navItems[3], navItems[6],
+    { to: "/invites", label: "Invites", icon: UserPlus },
+    { to: "/settings/blocked", label: "Safety", icon: ShieldAlert }];
+  if (user?.role === "admin" || user?.role === "super_admin") extraMobile.push({ to: "/admin", label: "Admin", icon: Shield });
 
   return (
     <>
+      <header className="mobile-header">
+        <NavLink to="/" aria-label="FeelTok home"><Brand /></NavLink>
+        <div className="mobile-header-actions">
+          <NavLink to="/messages" className="icon-link touch-target" aria-label="Messages"><MessageCircle size={22}/>{unreadMessages > 0 && <span className="header-dot"/>}</NavLink>
+          <button type="button" className="icon-link touch-target" aria-label="More navigation" aria-expanded={mobileMenuOpen} aria-controls="mobile-more-menu" onClick={() => setMobileMenuOpen(v => !v)}><Menu size={23}/></button>
+        </div>
+      </header>
       <div className="app-shell">
         {/* Desktop & Tablet Left Navigation Rail */}
         <aside className="left-rail glass-card" style={{ padding: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 8px 12px' }}>
-            <span
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 12,
-                background: 'linear-gradient(135deg, var(--gold), var(--primary-end))',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 800,
-                color: '#1A0B3A'
-              }}
-            >
-              FT
-            </span>
-            <span className="brand-text" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
-              Feel<span style={{ color: 'var(--gold)' }}>Tok</span>
-            </span>
-          </div>
+          <NavLink to="/" aria-label="FeelTok home"><Brand /></NavLink>
 
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -160,6 +159,11 @@ export function Layout() {
 
         {/* Desktop Right Panel: Suggested People & Trending Vibes */}
         <aside className="right-panel">
+          <section className="glass-card mood-panel">
+            <div className="section-kicker">YOUR VIBE</div>
+            <div className="current-vibe"><MoodIcon vibe={user?.profile?.currentVibe} size={24}/><div><strong>{VIBES.find(v => v.id === user?.profile?.currentVibe)?.label || 'Not set'}</strong><div className="muted">Your mood today</div></div></div>
+            <NavLink className="btn-ghost" to={`/u/${user?.profile?.handle || 'me'}`}>Update on profile</NavLink>
+          </section>
           <div className="glass-card">
             <h3 style={{ margin: '0 0 12px', fontSize: '0.95rem', color: 'var(--gold)' }}>
               Suggested People
@@ -238,18 +242,20 @@ export function Layout() {
 
       {/* Mobile Bottom Navigation */}
       <nav className="bottom-nav" aria-label="Mobile Navigation">
-        {navItems.slice(0, 5).map((item) => {
+        {primaryMobile.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.to}
+              onClick={() => setMobileMenuOpen(false)}
               to={item.to}
               end={item.to === '/'}
-              className={({ isActive }) => `nav-item touch-target ${isActive ? 'active' : ''}`}
+              className={({ isActive }) => `nav-item touch-target ${item.to === '/create' ? 'mobile-create' : ''} ${isActive ? 'active' : ''}`}
               aria-label={item.label}
               style={{ position: 'relative', padding: 8 }}
             >
-              <Icon size={22} />
+              <span className="mobile-nav-icon"><Icon size={22} /></span>
+              <span className="mobile-nav-label">{item.label}</span>
               {item.badge > 0 && (
                 <span
                   className="badge-count"
@@ -261,7 +267,13 @@ export function Layout() {
             </NavLink>
           );
         })}
+
       </nav>
+      {mobileMenuOpen && <nav id="mobile-more-menu" className="mobile-more-menu glass-card" aria-label="More navigation">
+        {extraMobile.map(({to,label,icon: Icon,badge}) => <NavLink key={to} to={to} className="nav-item touch-target" onClick={() => setMobileMenuOpen(false)}><Icon size={20}/>{label}{badge > 0 && <span className="badge-count">{badge}</span>}</NavLink>)}
+        <button type="button" className="btn-ghost" onClick={() => {setMobileMenuOpen(false); handleLogout();}}>Sign out</button>
+        <button type="button" className="btn-ghost" onClick={() => setMobileMenuOpen(false)}>Close menu</button>
+      </nav>}
     </>
   );
 }
